@@ -1,0 +1,61 @@
+#!/bin/bash
+FILE="$HOME/.config/hypr/opacity.lua"
+
+if grep -q "enabled = true" "$FILE"; then
+    # 1. Сначала плавно уводим прозрачность в 1.0 (блюр пока ещё включён!)
+    cat << 'LUA' > "$FILE"
+hl.config({
+    decoration = {
+        active_opacity = 1.0,
+        inactive_opacity = 1.0,
+        blur = {
+            enabled = true,
+            size = 6,
+            passes = 3,
+            new_optimizations = true,
+            ignore_opacity = true,
+        }
+    }
+})
+LUA
+    hyprctl reload >/dev/null
+    sleep 0.22
+
+    # 2. Когда окна уже почти непрозрачные — незаметно гасим блюр
+    cat << 'LUA' > "$FILE"
+hl.config({
+    decoration = {
+        active_opacity = 1.0,
+        inactive_opacity = 1.0,
+        blur = {
+            enabled = false,
+            size = 6,
+            passes = 3,
+            new_optimizations = true,
+            ignore_opacity = true,
+        }
+    }
+})
+LUA
+    hyprctl reload >/dev/null
+    notify-send -t 1500 "Эффекты" "Блюр и прозрачность выкл" 2>/dev/null || true
+else
+    # Включаем сразу: пока окно стартует с 1.0, блюр скрыт и проявляется плавно вместе с прозрачностью
+    cat << 'LUA' > "$FILE"
+hl.config({
+    decoration = {
+        active_opacity = 0.92,
+        inactive_opacity = 0.85,
+        blur = {
+            enabled = true,
+            size = 6,
+            passes = 3,
+            new_optimizations = true,
+            ignore_opacity = true,
+        }
+    }
+})
+LUA
+    hyprctl reload >/dev/null
+    notify-send -t 1500 "Эффекты" "Блюр и прозрачность вкл" 2>/dev/null || true
+fi

@@ -1,0 +1,68 @@
+{
+  "output": "DP-2",
+  "layer": "top",
+  "position": "top",
+  "height": 34,
+  "margin-top": 6,
+  "margin-left": 10,
+  "margin-right": 10,
+  "spacing": 8,
+  "modules-left": [],
+  "modules-center": [
+    "clock",
+    "mpris"
+  ],
+  "modules-right": [
+    "group/right-pill"
+  ],
+  "group/right-pill": {
+    "orientation": "horizontal",
+    "modules": [
+      "tray",
+      "hyprland/language",
+      "pulseaudio",
+      "network"
+    ]
+  },
+  "tray": {
+    "icon-size": 16,
+    "spacing": 8
+  },
+  "hyprland/language": {
+    "format": "{}",
+    "format-en": "EN",
+    "format-ru": "RU"
+  },
+  "pulseaudio": {
+    "format": "VOL {volume}%",
+    "format-muted": "MUTE",
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+  },
+  "network": {
+    "format-ethernet": "NET",
+    "format-disconnected": "OFF"
+  },
+  "clock": {
+    "interval": 1,
+    "format": "{:%H:%M:%S}",
+    "tooltip-format": "<tt><small>{calendar}</small></tt>",
+    "calendar": {
+      "mode": "month",
+      "format": {
+        "months": "<span color='#e4e4e7'><b>{}</b></span>",
+        "days": "<span color='#a1a1aa'>{}</span>",
+        "weekdays": "<span color='#71717a'><b>{}</b></span>",
+        "today": "<span color='#ffffff' background='#3f3f46'><b> {} </b></span>"
+      }
+    }
+  },
+  "mpris": {
+    "format": "▶ {title}",
+    "format-paused": "⏸ {title}",
+    "max-length": 25,
+    "on-click": "playerctl play-pause",
+    "on-click-right": "pkill mpv",
+    "on-scroll-up": "playerctl next",
+    "on-scroll-down": "playerctl previous"
+  }
+}

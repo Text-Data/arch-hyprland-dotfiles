@@ -1,0 +1,67 @@
+* {
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 13px;
+    font-weight: bold;
+    border: none;
+    min-height: 0;
+}
+
+window#waybar {
+    background: transparent;
+}
+
+tooltip {
+    background-color: rgba(15, 15, 20, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+}
+
+tooltip label {
+    color: #d4d4d8;
+    padding: 6px;
+}
+
+#clock, #mpris, #right-pill {
+    background-color: rgba(15, 15, 20, 0.92);
+    color: #d4d4d8;
+    padding: 4px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+#tray, #language, #pulseaudio, #network {
+    background: transparent;
+    border: none;
+    padding: 0 8px;
+}
+
+#language, #pulseaudio, #network {
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+#taskbar {
+    background: transparent;
+    border: none;
+    padding: 0;
+}
+
+#taskbar button {
+    background-color: rgba(15, 15, 20, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    padding: 4px 8px;
+    margin-right: 4px;
+    border-radius: 10px;
+}
+
+#taskbar button.active {
+    background-color: rgba(45, 45, 58, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+#taskbar button:hover {
+    background-color: rgba(35, 35, 45, 0.95);
+}
+
+#network.disconnected {
+    color: #ef4444;
+}

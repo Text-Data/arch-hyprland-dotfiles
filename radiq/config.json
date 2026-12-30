@@ -1,0 +1,19 @@
+{
+  "pinnedApps": [
+    "com.obsproject.Studio.desktop",
+    "io.github.elyprismlauncher.ElyPrismLauncher.desktop",
+    "org.vinegarhq.Sober.desktop"
+  ],
+  "hotkeyDisplay": "WIN + A",
+  "ringOuterRadius": 150,
+  "ringInnerRadius": 45,
+  "iconSize": 40,
+  "wedgeColor": "#E60A0A0D",
+  "wedgeHighlightColor": "#FF27272A",
+  "borderColor": "#FF3F3F46",
+  "borderHighlightColor": "#FFE4E4E7",
+  "scrimColor": "#00000000",
+  "blurAmount": 0.0,
+  "animationDurationMs": 120,
+  "fontFamily": "JetBrainsMono Nerd Font"
+}
