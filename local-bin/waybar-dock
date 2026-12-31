@@ -20,9 +20,10 @@ ICON_MAP = {
 
 WATCH_EVENTS = ("openwindow>>", "closewindow>>", "windowtitle>>", "movewindow>>", "workspace>>")
 
-class AppDock(Gtk.Window):
-    def __init__(self):
+class MonitorDock(Gtk.Window):
+    def __init__(self, monitor, manager):
         super().__init__()
+        self.manager = manager
         GtkLayerShell.init_for_window(self)
         GtkLayerShell.set_layer(self, GtkLayerShell.Layer.OVERLAY)
         GtkLayerShell.set_exclusive_zone(self, -1)
@@ -31,19 +32,50 @@ class AppDock(Gtk.Window):
         GtkLayerShell.set_margin(self, GtkLayerShell.Edge.TOP, 6)
         GtkLayerShell.set_margin(self, GtkLayerShell.Edge.LEFT, 14)
         GtkLayerShell.set_namespace(self, "waybar-dock")
-
-        display = Gdk.Display.get_default()
-        for i in range(display.get_n_monitors()):
-            mon = display.get_monitor(i)
-            if mon.get_geometry().x == 0:
-                GtkLayerShell.set_monitor(self, mon)
-                break
+        GtkLayerShell.set_monitor(self, monitor)
 
         self.set_app_paintable(True)
         visual = self.get_screen().get_rgba_visual()
         if visual:
             self.set_visual(visual)
 
+        self.box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=2)
+        self.box.get_style_context().add_class("pill")
+        self.add(self.box)
+
+    def render(self, groups):
+        if not groups:
+            self.hide()
+            return
+
+        for child in self.box.get_children():
+            self.box.remove(child)
+
+        for cls, addrs in groups.items():
+            btn = Gtk.Button()
+            btn.set_tooltip_text(f"{cls} ({len(addrs)})" if len(addrs) > 1 else cls)
+            btn.connect("clicked", self.manager.on_app_click, cls, addrs)
+            btn.connect("button-press-event", self.manager.on_app_middle, addrs)
+
+            overlay = Gtk.Overlay()
+            pb = self.manager.get_pixbuf(cls)
+            img = Gtk.Image.new_from_pixbuf(pb) if pb else Gtk.Image.new_from_icon_name("application-x-executable", Gtk.IconSize.MENU)
+            overlay.add(img)
+
+            if len(addrs) > 1:
+                lbl = Gtk.Label(label=str(len(addrs)))
+                lbl.get_style_context().add_class("badge")
+                lbl.set_halign(Gtk.Align.END)
+                lbl.set_valign(Gtk.Align.END)
+                overlay.add_overlay(lbl)
+
+            btn.add(overlay)
+            self.box.pack_start(btn, False, False, 0)
+
+        self.show_all()
+
+class DockManager:
+    def __init__(self):
         css = Gtk.CssProvider()
         css.load_from_data(b"""
         window { background: transparent; }
@@ -74,12 +106,14 @@ class AppDock(Gtk.Window):
         """)
         Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
-        self.box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=2)
-        self.box.get_style_context().add_class("pill")
-        self.add(self.box)
         self.theme = Gtk.IconTheme.get_default()
         self.last_state = None
         self.cycle_idx = {}
+        self.docks = []
+
+        display = Gdk.Display.get_default()
+        for i in range(display.get_n_monitors()):
+            self.docks.append(MonitorDock(display.get_monitor(i), self))
 
         self.refresh()
         self.setup_socket_watch()
@@ -146,36 +180,9 @@ class AppDock(Gtk.Window):
             return True
         self.last_state = state
 
-        if not groups:
-            self.hide()
-            return True
-
-        for child in self.box.get_children():
-            self.box.remove(child)
-
-        for cls, addrs in groups.items():
-            btn = Gtk.Button()
-            btn.set_tooltip_text(f"{cls} ({len(addrs)})" if len(addrs) > 1 else cls)
-            btn.connect("clicked", self.on_app_click, cls, addrs)
-            btn.connect("button-press-event", self.on_app_middle, addrs)
-
-            overlay = Gtk.Overlay()
-            pb = self.get_pixbuf(cls)
-            img = Gtk.Image.new_from_pixbuf(pb) if pb else Gtk.Image.new_from_icon_name("application-x-executable", Gtk.IconSize.MENU)
-            overlay.add(img)
-
-            if len(addrs) > 1:
-                lbl = Gtk.Label(label=str(len(addrs)))
-                lbl.get_style_context().add_class("badge")
-                lbl.set_halign(Gtk.Align.END)
-                lbl.set_valign(Gtk.Align.END)
-                overlay.add_overlay(lbl)
-
-            btn.add(overlay)
-            self.box.pack_start(btn, False, False, 0)
-
-        self.show_all()
+        for dock in self.docks:
+            dock.render(groups)
         return True
 
-win = AppDock()
+manager = DockManager()
 Gtk.main()
