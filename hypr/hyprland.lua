@@ -201,10 +201,6 @@ hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen(0))
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 
 -- Move focus with mainMod + arrow keys
-hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
-hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
-hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
 
 -- Switch workspaces with mainMod + [0-9]
 -- Синхронные слои (1..10) сразу на все 3 монитора
@@ -307,3 +303,9 @@ hl.bind("SUPER + A", hl.dsp.exec_cmd("radiqctl toggle"))
 -- Стандартная инициализация сессии systemd --user
 hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP && systemctl --user start graphical-session.target")
 hl.bind("SUPER + SHIFT + M", hl.dsp.exec_cmd("$HOME/.local/bin/music-play"))
+
+hl.bind("SUPER + up",          hl.dsp.exec_cmd("playerctl -p mpv play-pause"))
+hl.bind("SUPER + down",        hl.dsp.exec_cmd("$HOME/.local/bin/music-ctl loop"))
+hl.bind("SUPER + CTRL + down", hl.dsp.exec_cmd("$HOME/.local/bin/music-ctl shuffle"))
+hl.bind("SUPER + left",        hl.dsp.exec_cmd("playerctl -p mpv previous"))
+hl.bind("SUPER + right",       hl.dsp.exec_cmd("playerctl -p mpv next"))
