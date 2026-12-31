@@ -10,7 +10,7 @@
   "modules-left": [],
   "modules-center": [
     "clock",
-    "mpris"
+    "group/music-pill"
   ],
   "modules-right": [
     "group/right-pill"
@@ -57,12 +57,62 @@
     }
   },
   "mpris": {
-    "format": "▶ {title}",
-    "format-paused": "⏸ {title}",
-    "max-length": 25,
-    "on-click": "playerctl play-pause",
-    "on-click-right": "pkill mpv",
-    "on-scroll-up": "playerctl next",
-    "on-scroll-down": "playerctl previous"
+    "player": "mpv",
+    "format": "{status_icon} {title} [{position}/{length}]",
+    "format-paused": "{status_icon} <i>{title}</i> [{position}/{length}]",
+    "status-icons": {
+      "playing": "",
+      "paused": ""
+    },
+    "max-length": 28,
+    "tooltip-format": "{title}\nLMB: Play/Pause | RMB: Stop | Scroll: Prev/Next",
+    "on-click": "playerctl -p mpv play-pause",
+    "on-click-right": "pkill -f 'mpv --no-video'",
+    "on-scroll-up": "playerctl -p mpv next",
+    "on-scroll-down": "playerctl -p mpv previous"
+  },
+  "group/music-pill": {
+    "orientation": "horizontal",
+    "modules": [
+      "custom/music-prev",
+      "mpris",
+      "custom/music-next",
+      "custom/music-loop",
+      "custom/music-shuffle"
+    ]
+  },
+  "custom/music-prev": {
+    "format": "",
+    "exec": "echo 1",
+    "exec-if": "pgrep -f 'mpv --no-video.*unsorted'",
+    "interval": 1,
+    "tooltip-format": "Prev (RMB: -10s)",
+    "on-click": "playerctl -p mpv previous",
+    "on-click-right": "$HOME/.local/bin/music-ctl seek-back"
+  },
+  "custom/music-next": {
+    "format": "",
+    "exec": "echo 1",
+    "exec-if": "pgrep -f 'mpv --no-video.*unsorted'",
+    "interval": 1,
+    "tooltip-format": "Next (RMB: +10s)",
+    "on-click": "playerctl -p mpv next",
+    "on-click-right": "$HOME/.local/bin/music-ctl seek-fwd"
+  },
+  "custom/music-loop": {
+    "format": "",
+    "exec": "echo 1",
+    "exec-if": "pgrep -f 'mpv --no-video.*unsorted'",
+    "interval": 1,
+    "tooltip-format": "Loop Mode (Playlist / Track / Off)",
+    "on-click": "$HOME/.local/bin/music-ctl loop"
+  },
+  "custom/music-shuffle": {
+    "format": "",
+    "exec": "echo 1",
+    "exec-if": "pgrep -f 'mpv --no-video.*unsorted'",
+    "interval": 1,
+    "tooltip-format": "Toggle Shuffle",
+    "on-click": "$HOME/.local/bin/music-ctl shuffle"
   }
 }

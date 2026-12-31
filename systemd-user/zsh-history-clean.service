@@ -1,0 +1,6 @@
+[Unit]
+Description=Очистка истории Zsh
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c ': > %h/.zsh_history'

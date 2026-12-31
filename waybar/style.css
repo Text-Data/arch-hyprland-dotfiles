@@ -21,7 +21,7 @@ tooltip label {
     padding: 6px;
 }
 
-#clock, #mpris, #right-pill {
+#clock, #right-pill, #music-pill {
     background-color: rgba(15, 15, 20, 0.92);
     color: #d4d4d8;
     padding: 4px 12px;
@@ -39,27 +39,19 @@ tooltip label {
     border-left: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-#taskbar {
+#mpris, #custom-music-prev, #custom-music-next, #custom-music-loop, #custom-music-shuffle {
     background: transparent;
+    color: #d4d4d8;
     border: none;
-    padding: 0;
+    padding: 0 7px;
 }
 
-#taskbar button {
-    background-color: rgba(15, 15, 20, 0.92);
-    border: 1px solid rgba(255, 255, 255, 0.10);
-    padding: 4px 8px;
-    margin-right: 4px;
-    border-radius: 10px;
+#mpris, #custom-music-next, #custom-music-loop, #custom-music-shuffle {
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-#taskbar button.active {
-    background-color: rgba(45, 45, 58, 0.95);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-}
-
-#taskbar button:hover {
-    background-color: rgba(35, 35, 45, 0.95);
+#custom-music-prev:hover, #custom-music-next:hover, #custom-music-loop:hover, #custom-music-shuffle:hover, #mpris:hover {
+    color: #ffffff;
 }
 
 #network.disconnected {

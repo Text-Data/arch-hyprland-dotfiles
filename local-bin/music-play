@@ -1,0 +1,10 @@
+#!/bin/bash
+DIR="/mnt/Storage/Flash/.files/.mp3/unsorted"
+SOCK="/tmp/mpv-music.sock"
+
+if pgrep -f "mpv --no-video.*unsorted" >/dev/null; then
+    playerctl -p mpv play-pause
+else
+    rm -f "$SOCK"
+    setsid -f mpv --no-video --shuffle --loop-playlist=inf --input-ipc-server="$SOCK" "$DIR" >/dev/null 2>&1
+fi

@@ -1,0 +1,31 @@
+#!/bin/bash
+SOCK="/tmp/mpv-music.sock"
+[ -S "$SOCK" ] || exit 0
+send_ipc() { printf '%s\n' "$1" | socat - "$SOCK" >/dev/null 2>&1; }
+
+case "$1" in
+    loop)
+        LF=$(printf '{ "command": ["get_property", "loop-file"] }\n' | socat - "$SOCK" 2>/dev/null | grep -o '"data":[^,}]*' | cut -d: -f2)
+        if [ "$LF" = '"inf"' ]; then
+            send_ipc '{ "command": ["set_property", "loop-file", "no"] }'
+            send_ipc '{ "command": ["set_property", "loop-playlist", "no"] }'
+            notify-send -t 1500 "Music" "Loop: Off"
+        else
+            LP=$(printf '{ "command": ["get_property", "loop-playlist"] }\n' | socat - "$SOCK" 2>/dev/null | grep -o '"data":[^,}]*' | cut -d: -f2)
+            if [ "$LP" = '"inf"' ]; then
+                send_ipc '{ "command": ["set_property", "loop-playlist", "no"] }'
+                send_ipc '{ "command": ["set_property", "loop-file", "inf"] }'
+                notify-send -t 1500 "Music" "Loop: Single Track"
+            else
+                send_ipc '{ "command": ["set_property", "loop-playlist", "inf"] }'
+                notify-send -t 1500 "Music" "Loop: Playlist"
+            fi
+        fi
+        ;;
+    shuffle)
+        send_ipc '{ "command": ["cycle", "shuffle"] }'
+        notify-send -t 1500 "Music" "Shuffle: Toggled"
+        ;;
+    seek-fwd) send_ipc '{ "command": ["seek", 10] }' ;;
+    seek-back) send_ipc '{ "command": ["seek", -10] }' ;;
+esac

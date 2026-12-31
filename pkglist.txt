@@ -73,6 +73,7 @@ rar
 rofi
 sl
 slurp
+socat
 starship
 steam
 sudo
@@ -89,6 +90,7 @@ wireplumber
 wl-clipboard
 xdg-desktop-portal-hyprland
 yay-bin
+yt-dlp
 zram-generator
 zsh
 zsh-autosuggestions
