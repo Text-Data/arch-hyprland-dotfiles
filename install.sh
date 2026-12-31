@@ -5,7 +5,7 @@ yay -S --needed --noconfirm - < pkglist.txt
 
 echo "Копирование конфигов..."
 mkdir -p ~/.config ~/.local/bin
-cp -r hypr waybar radiq alacritty rofi ~/.config/
+cp -r hypr waybar radiq alacritty ~/.config/
 cp -r local-bin/* ~/.local/bin/
 cp zshrc.bak ~/.zshrc
 chmod +x ~/.local/bin/*

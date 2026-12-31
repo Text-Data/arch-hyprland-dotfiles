@@ -13,7 +13,6 @@ Minimal dark multi-monitor setup for Arch Linux + Hyprland (Lua config, Waybar, 
 ## Keybindings
 - `SUPER + Enter` — Terminal (Alacritty)
 - `SUPER + A` — Radial App Launcher (Radiq)
-- `SUPER + R` — App Menu (Rofi)
 - `SUPER + P` — Smooth Blur & Opacity Toggle
 - `SUPER + W` — Switch Wallpaper Collection
 - `SUPER + F` — Fullscreen
