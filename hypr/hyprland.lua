@@ -285,7 +285,6 @@ hl.window_rule({
 dofile(os.getenv("HOME") .. "/.config/hypr/opacity.lua")
 
 -- Горячие клавиши
-hl.bind("SUPER + T", hl.dsp.exec_cmd("Telegram -workdir /mnt/Storage/ProgrammData/Telegram"))
 hl.bind("SUPER + L", hl.dsp.exec_cmd("hyprlock"))
 hl.bind("SUPER + W", hl.dsp.exec_cmd("$HOME/.local/bin/wall-toggle"))
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("missioncenter"))
