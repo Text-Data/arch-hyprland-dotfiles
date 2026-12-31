@@ -1,2 +1,2 @@
 #!/bin/bash
-wayfreeze --after-freeze-cmd 'grim -g "$(slurp)" - | wl-copy; killall wayfreeze'
+wayfreeze --after-freeze-cmd 'AREA=$(slurp) && grim -g "$AREA" - | wl-copy; pkill -x wayfreeze'
