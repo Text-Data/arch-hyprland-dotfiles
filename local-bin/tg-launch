@@ -1,0 +1,7 @@
+#!/bin/bash
+[ -f "$HOME/.config/user-paths.env" ] && source "$HOME/.config/user-paths.env"
+if [ -n "$TELEGRAM_WORKDIR" ]; then
+    exec Telegram -workdir "$TELEGRAM_WORKDIR" "$@"
+else
+    exec Telegram "$@"
+fi
