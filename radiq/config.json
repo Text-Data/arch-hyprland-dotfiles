@@ -1,10 +1,7 @@
 {
   "pinnedApps": [
     "com.obsproject.Studio.desktop",
-    "io.github.elyprismlauncher.ElyPrismLauncher.desktop",
-    "org.vinegarhq.Sober.desktop",
     "discord.desktop",
-    "steam.desktop",
     "org.telegram.desktop.desktop"
   ],
   "hotkeyDisplay": "WIN + A",
