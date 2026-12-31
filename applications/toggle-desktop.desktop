@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Show Desktop
+Comment=Hide or restore all windows
+Exec=$HOME/.local/bin/toggle-desktop
+Icon=user-desktop
+Terminal=false
+Categories=Utility;
