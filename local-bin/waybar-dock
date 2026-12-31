@@ -31,7 +31,7 @@ class AppDock(Gtk.Window):
         display = Gdk.Display.get_default()
         for i in range(display.get_n_monitors()):
             mon = display.get_monitor(i)
-            if "DP-2" in str(mon.get_model()):
+            if mon.get_geometry().x == 0:
                 GtkLayerShell.set_monitor(self, mon)
                 break
 

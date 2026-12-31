@@ -1,4 +1,3 @@
-hl.exec_cmd("$HOME/.local/bin/autostart.sh")
 
 -- Please note not all available settings / options are set here.
 
@@ -18,7 +17,6 @@ local menu        = "hyprlauncher"
 
 -------------------
 
--- See https://wiki.hypr.land/configuring/core/autostart/
 
 -- Autostart you're programms
 
@@ -301,3 +299,15 @@ hl.window_rule({ match = { title = "BindsHelp" }, float = true, size = "760 660"
 hl.bind("SUPER + F1", hl.dsp.exec_cmd("alacritty -T BindsHelp -e bash -c '$HOME/.local/bin/show-binds; read -n 1 -s'"))
 hl.bind("SUPER + R", hl.dsp.exec_cmd("rofi -show drun"))
 hl.bind("SUPER + A", hl.dsp.exec_cmd("radiqctl toggle"))
+
+-- Нативный автозапуск при старте сессии (строго 1 раз, без дублей при reload)
+
+-- Нативный автозапуск при старте сессии (строго 1 раз, без дублей при reload)
+
+-- Нативный автозапуск через systemd --user (строго 1 экземпляр, без дублей при reload)
+hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
+hl.exec_cmd("systemctl --user is-active -q app-waybar.scope || systemd-run --user --scope --unit=app-waybar waybar")
+hl.exec_cmd("systemctl --user is-active -q app-dock.scope || systemd-run --user --scope --unit=app-dock $HOME/.local/bin/waybar-dock")
+hl.exec_cmd("systemctl --user is-active -q app-mako.scope || systemd-run --user --scope --unit=app-mako mako")
+hl.exec_cmd("systemctl --user is-active -q app-awww.scope || systemd-run --user --scope --unit=app-awww awww-daemon")
+hl.exec_cmd("systemctl --user is-active -q app-radiq.scope || systemd-run --user --scope --unit=app-radiq radiqd")

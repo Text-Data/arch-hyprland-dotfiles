@@ -1,0 +1,6 @@
+[Unit]
+Description=Next Wallpaper
+
+[Service]
+Type=oneshot
+ExecStart=$HOME/.local/bin/wall-next

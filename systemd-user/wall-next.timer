@@ -1,0 +1,9 @@
+[Unit]
+Description=Change Wallpaper Hourly
+
+[Timer]
+OnBootSec=3s
+OnUnitActiveSec=1h
+
+[Install]
+WantedBy=timers.target
