@@ -19,3 +19,10 @@ Minimal dark multi-monitor setup for Arch Linux + Hyprland (Lua config, Waybar, 
 - `SUPER + F` — Fullscreen
 - `SUPER + 1..0` — Synced Multi-Monitor Layers
 - `SUPER + F1` — Keybindings Cheatsheet
+
+## Installation
+
+```bash
+git clone https://https://github.com
+cd arch-hyprland-dotfiles && ./install.sh
+```
