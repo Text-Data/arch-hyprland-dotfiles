@@ -292,7 +292,7 @@ hl.bind("SUPER + L", hl.dsp.exec_cmd("hyprlock"))
 hl.bind("SUPER + W", hl.dsp.exec_cmd("$HOME/.local/bin/wall-toggle"))
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("missioncenter"))
 hl.bind("Print", hl.dsp.exec_cmd('grim -g "$(slurp)" - | wl-copy'))
-hl.bind("SHIFT + Print", hl.dsp.exec_cmd('grim -g "$(slurp)" ~/screen_$(date +%Y%m%d_%H%M%S).png'))
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd('grim -o "$(hyprctl activeworkspace -j | python3 -c \"import sys,json;print(json.load(sys.stdin)[\'monitor\'])\")" - | wl-copy'))
 
 -- Автозапуск (без дублей при reload)
 hl.window_rule({ match = { title = "BindsHelp" }, float = true, size = "760 660", center = true })
