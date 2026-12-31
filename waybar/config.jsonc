@@ -9,6 +9,7 @@
   "spacing": 8,
   "modules-left": [],
   "modules-center": [
+    "hyprland/workspaces",
     "clock",
     "group/music-pill"
   ],
@@ -114,5 +115,11 @@
     "interval": 1,
     "tooltip-format": "Toggle Shuffle",
     "on-click": "$HOME/.local/bin/music-ctl shuffle"
+  },
+  "hyprland/workspaces": {
+    "format": "{name}",
+    "on-click": "activate",
+    "all-outputs": false,
+    "active-only": true
   }
 }

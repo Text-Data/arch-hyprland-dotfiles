@@ -1,0 +1,4 @@
+#!/bin/bash
+M=$(hyprctl activewindow -j | python3 -c "import sys,json;print(json.load(sys.stdin).get('monitor', 0))")
+WS=$((M * 10 + $1))
+hyprctl dispatch "hl.dsp.window.move({ workspace = '$WS' })"

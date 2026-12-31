@@ -1,0 +1,2 @@
+#!/bin/bash
+hyprctl --batch "dispatch hl.dsp.focus({ workspace = '$((20 + $1))' }) ; dispatch hl.dsp.focus({ workspace = '$((10 + $1))' }) ; dispatch hl.dsp.focus({ workspace = '$1' })"

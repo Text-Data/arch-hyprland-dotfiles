@@ -204,15 +204,20 @@ hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 
 -- Switch workspaces with mainMod + [0-9]
 -- Синхронные слои (1..10) сразу на все 3 монитора
-local mons = { "DP-2", "HDMI-A-2", "DVI-D-1" }
+local mons = {
+    { name = "DVI-D-1",  offset = 20 },
+    { name = "HDMI-A-2", offset = 10 },
+    { name = "DP-2",     offset = 0  }
+}
+
 for i = 1, 10 do
     local key = i % 10
-    for idx, m in ipairs(mons) do
-        local ws = tostring((idx - 1) * 10 + i)
-        hl.workspace_rule({ workspace = ws, monitor = m, default = (i == 1) })
-        hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = ws }))
+    for _, m in ipairs(mons) do
+        local ws = tostring(m.offset + i)
+        hl.workspace_rule({ workspace = ws, monitor = m.name, default = (i == 1) })
     end
-    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = tostring(i) }))
+    hl.bind(mainMod .. " + " .. key, hl.dsp.exec_cmd("$HOME/.local/bin/ws-sync " .. i))
+    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.exec_cmd("$HOME/.local/bin/ws-move " .. i))
 end
 
 -- Example special workspace (scratchpad)
