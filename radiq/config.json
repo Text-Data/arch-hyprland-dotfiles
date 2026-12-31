@@ -3,7 +3,8 @@
     "com.obsproject.Studio.desktop",
     "io.github.elyprismlauncher.ElyPrismLauncher.desktop",
     "org.vinegarhq.Sober.desktop",
-    "discord.desktop"
+    "discord.desktop",
+    "steam.desktop"
   ],
   "hotkeyDisplay": "WIN + A",
   "ringOuterRadius": 150,

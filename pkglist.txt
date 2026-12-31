@@ -71,7 +71,6 @@ python-cairo
 python-pip
 radiq
 rar
-rofi
 sl
 slurp
 socat

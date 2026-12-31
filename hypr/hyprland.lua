@@ -220,8 +220,6 @@ for i = 1, 10 do
 end
 
 -- Example special workspace (scratchpad)
-hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"))
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
 
 -- Scroll through existing workspaces with mainMod + scroll
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
@@ -297,7 +295,6 @@ hl.bind("SHIFT + Print", hl.dsp.exec_cmd('grim -o "$(hyprctl activeworkspace -j 
 -- Автозапуск (без дублей при reload)
 hl.window_rule({ match = { title = "BindsHelp" }, float = true, size = "760 660", center = true })
 hl.bind("SUPER + F1", hl.dsp.exec_cmd("alacritty -T BindsHelp -e bash -c '$HOME/.local/bin/show-binds; read -n 1 -s'"))
-hl.bind("SUPER + R", hl.dsp.exec_cmd("rofi -show drun"))
 hl.bind("SUPER + A", hl.dsp.exec_cmd("radiqctl toggle"))
 
 -- Нативный автозапуск при старте сессии (строго 1 раз, без дублей при reload)
