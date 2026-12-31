@@ -68,6 +68,7 @@ pipes.sh
 pipewire
 pipewire-pulse
 python-cairo
+python-pip
 radiq
 rar
 rofi
