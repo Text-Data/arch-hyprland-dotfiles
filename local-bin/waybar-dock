@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import json, subprocess, gi
+import os, socket, json, subprocess, gi
 gi.require_version('Gtk', '3.0')
 gi.require_version('GtkLayerShell', '0.1')
 from gi.repository import Gtk, Gdk, GtkLayerShell, GLib
@@ -7,7 +7,9 @@ from gi.repository import Gtk, Gdk, GtkLayerShell, GLib
 ICON_MAP = {
     "firefox": "firefox",
     "alacritty": "Alacritty",
+    "Alacritty": "Alacritty",
     "org.telegram.desktop": "telegram",
+    "TelegramDesktop": "telegram",
     "steam": "steam",
     "com.obsproject.Studio": "com.obsproject.Studio",
     "io.github.elyprismlauncher.ElyPrismLauncher": "prismlauncher",
@@ -15,6 +17,8 @@ ICON_MAP = {
     "thunar": "thunar",
     "io.missioncenter.MissionCenter": "io.missioncenter.MissionCenter",
 }
+
+WATCH_EVENTS = ("openwindow>>", "closewindow>>", "windowtitle>>", "movewindow>>", "workspace>>")
 
 class AppDock(Gtk.Window):
     def __init__(self):
@@ -44,8 +48,8 @@ class AppDock(Gtk.Window):
         css.load_from_data(b"""
         window { background: transparent; }
         .pill {
-            background: rgba(10, 10, 13, 0.92);
-            border: 1px solid #27272a;
+            background: rgba(15, 15, 20, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.12);
             border-radius: 10px;
             padding: 2px 6px;
         }
@@ -78,7 +82,33 @@ class AppDock(Gtk.Window):
         self.cycle_idx = {}
 
         self.refresh()
+        self.setup_socket_watch()
+
+    def setup_socket_watch(self):
+        runtime = os.environ.get("XDG_RUNTIME_DIR", "")
+        sig = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE", "")
+        sock_path = os.path.join(runtime, "hypr", sig, ".socket2.sock")
+        if os.path.exists(sock_path):
+            try:
+                self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+                self.sock.connect(sock_path)
+                self.sock.setblocking(False)
+                GLib.io_add_watch(self.sock, GLib.IO_IN, self.on_socket_event)
+                return
+            except Exception:
+                pass
         GLib.timeout_add(600, self.refresh)
+
+    def on_socket_event(self, source, condition):
+        try:
+            data = source.recv(4096).decode(errors="ignore")
+            if not data:
+                return False
+            if any(ev in data for ev in WATCH_EVENTS):
+                self.refresh()
+        except Exception:
+            pass
+        return True
 
     def get_pixbuf(self, cls):
         name = ICON_MAP.get(cls, cls.lower())
@@ -92,11 +122,11 @@ class AppDock(Gtk.Window):
     def on_app_click(self, btn, cls, addrs):
         idx = self.cycle_idx.get(cls, 0) % len(addrs)
         self.cycle_idx[cls] = idx + 1
-        subprocess.Popen(["hyprctl", "dispatch", "focuswindow", f"address:{addrs[idx]}"], stdout=subprocess.DEVNULL)
+        subprocess.Popen(["hyprctl", "dispatch", f"hl.dsp.focus({{ window = 'address:{addrs[idx]}' }})"], stdout=subprocess.DEVNULL)
 
     def on_app_middle(self, btn, event, addrs):
         if event.button == 2 and addrs:
-            subprocess.Popen(["hyprctl", "dispatch", "closewindow", f"address:{addrs[-1]}"], stdout=subprocess.DEVNULL)
+            subprocess.Popen(["hyprctl", "dispatch", f"hl.dsp.window.close({{ window = 'address:{addrs[-1]}' }})"], stdout=subprocess.DEVNULL)
 
     def refresh(self):
         try:
@@ -115,6 +145,10 @@ class AppDock(Gtk.Window):
         if state == self.last_state:
             return True
         self.last_state = state
+
+        if not groups:
+            self.hide()
+            return True
 
         for child in self.box.get_children():
             self.box.remove(child)

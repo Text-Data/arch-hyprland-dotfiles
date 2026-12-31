@@ -290,7 +290,7 @@ hl.bind("SUPER + L", hl.dsp.exec_cmd("hyprlock"))
 hl.bind("SUPER + W", hl.dsp.exec_cmd("$HOME/.local/bin/wall-toggle"))
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("missioncenter"))
 hl.bind("Print", hl.dsp.exec_cmd('grim -g "$(slurp)" - | wl-copy'))
-hl.bind("SHIFT + Print", hl.dsp.exec_cmd('grim -o "$(hyprctl activeworkspace -j | python3 -c \"import sys,json;print(json.load(sys.stdin)[\'monitor\'])\")" - | wl-copy'))
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd('grim -o "$(hyprctl activeworkspace -j | jq -r .monitor)" - | wl-copy'))
 
 -- Автозапуск (без дублей при reload)
 hl.window_rule({ match = { title = "BindsHelp" }, float = true, size = "760 660", center = true })
@@ -302,8 +302,6 @@ hl.bind("SUPER + A", hl.dsp.exec_cmd("radiqctl toggle"))
 -- Нативный автозапуск при старте сессии (строго 1 раз, без дублей при reload)
 
 -- Нативный автозапуск через systemd --user (строго 1 экземпляр, без дублей при reload)
-
--- Стандартная инициализация сессии systemd --user
 
 -- Стандартная инициализация сессии systemd --user
 hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP && systemctl --user start graphical-session.target")

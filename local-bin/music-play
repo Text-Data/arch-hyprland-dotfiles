@@ -1,10 +1,12 @@
 #!/bin/bash
-DIR="/mnt/Storage/Flash/.files/.mp3/unsorted"
+[ -f "$HOME/.config/user-paths.env" ] && source "$HOME/.config/user-paths.env"
+DIR="${MUSIC_DIR:-$HOME/Music}"
 SOCK="/tmp/mpv-music.sock"
 
-if pgrep -f "mpv --no-video.*unsorted" >/dev/null; then
+if pgrep -f "mpv --no-video" >/dev/null; then
     playerctl -p mpv play-pause
 else
+    [ -d "$DIR" ] || exit 0
     rm -f "$SOCK"
     setsid -f mpv --no-video --shuffle --loop-playlist=inf --input-ipc-server="$SOCK" "$DIR" >/dev/null 2>&1
 fi

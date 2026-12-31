@@ -1,13 +1,14 @@
 #!/bin/bash
-BASE="/mnt/Storage/Flash/.files/.jpg/Wallpaper"
-MODE_FILE="$HOME/.cache/wall_folder"
+[ -f "$HOME/.config/user-paths.env" ] && source "$HOME/.config/user-paths.env"
+BASE="${WALLPAPER_DIR:-$HOME/Pictures/Wallpapers}"
+[ -d "$BASE" ] || exit 0
 
+MODE_FILE="$HOME/.cache/wall_folder"
 mapfile -t DIRS < <(find "$BASE" -mindepth 1 -maxdepth 1 -type d ! -name "Trash" | sort)
-[ ${#DIRS[@]} -eq 0 ] && exit 1
+[ ${#DIRS[@]} -eq 0 ] && exit 0
 
 CUR=$(cat "$MODE_FILE" 2>/dev/null)
 NEXT_IDX=0
-
 for i in "${!DIRS[@]}"; do
     if [ "$(basename "${DIRS[$i]}")" = "$CUR" ]; then
         NEXT_IDX=$(( (i + 1) % ${#DIRS[@]} ))
@@ -18,5 +19,4 @@ done
 NEXT_NAME=$(basename "${DIRS[$NEXT_IDX]}")
 echo "$NEXT_NAME" > "$MODE_FILE"
 notify-send "Обои" "Папка: $NEXT_NAME"
-
-~/.local/bin/wall-next
+"$HOME/.local/bin/wall-next"

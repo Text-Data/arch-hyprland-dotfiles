@@ -5,7 +5,7 @@
     "org.vinegarhq.Sober.desktop",
     "discord.desktop",
     "steam.desktop",
-    "org.telegram.desktop.desktop"
+    "org.telegram.desktop"
   ],
   "hotkeyDisplay": "WIN + A",
   "ringOuterRadius": 150,

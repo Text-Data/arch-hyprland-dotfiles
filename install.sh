@@ -1,13 +1,15 @@
 #!/bin/bash
 set -e
-echo "Установка пакетов из pkglist.txt..."
 yay -S --needed --noconfirm - < pkglist.txt
 
-echo "Копирование конфигов..."
-mkdir -p ~/.config ~/.local/bin
-cp -r hypr waybar radiq alacritty ~/.config/
-cp -r local-bin/* ~/.local/bin/
-cp zshrc.bak ~/.zshrc
-chmod +x ~/.local/bin/*
+mkdir -p "$HOME/.config/systemd/user" "$HOME/.local/bin" "$HOME/.local/share/applications"
+cp -r hypr waybar radiq alacritty "$HOME/.config/"
+cp -r systemd-user/* "$HOME/.config/systemd/user/"
+cp -r local-bin/* "$HOME/.local/bin/"
+[ -f user-paths.env.example ] && [ ! -f "$HOME/.config/user-paths.env" ] && cp user-paths.env.example "$HOME/.config/user-paths.env"
+cp zshrc.bak "$HOME/.zshrc"
+chmod +x "$HOME/.local/bin/"*
 
-echo "Готово! Перезапусти Hyprland (hyprctl reload)."
+systemctl --user daemon-reload
+systemctl --user enable --now waybar.service waybar-dock.service mako.service awww-daemon.service radiqd.service wall-next.timer
+echo "Готово! Настрой свои пути в ~/.config/user-paths.env и перезапусти Hyprland (hyprctl reload)."

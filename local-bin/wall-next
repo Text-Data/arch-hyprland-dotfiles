@@ -1,10 +1,12 @@
 #!/bin/bash
 pkill -f "awww img" 2>/dev/null
-BASE="/mnt/Storage/Flash/.files/.jpg/Wallpaper"
-MODE_FILE="$HOME/.cache/wall_folder"
+[ -f "$HOME/.config/user-paths.env" ] && source "$HOME/.config/user-paths.env"
+BASE="${WALLPAPER_DIR:-$HOME/Pictures/Wallpapers}"
+[ -d "$BASE" ] || exit 0
 
+MODE_FILE="$HOME/.cache/wall_folder"
 mapfile -t DIRS < <(find "$BASE" -mindepth 1 -maxdepth 1 -type d ! -name "Trash" | sort)
-[ ${#DIRS[@]} -eq 0 ] && exit 1
+[ ${#DIRS[@]} -eq 0 ] && exit 0
 
 CUR=$(cat "$MODE_FILE" 2>/dev/null)
 TARGET=""
@@ -20,9 +22,12 @@ if [ -z "$TARGET" ]; then
     basename "$TARGET" > "$MODE_FILE"
 fi
 
-mapfile -t IMGS < <(find "$TARGET" -maxdepth 1 -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" -o -iname "*.gif" \) | shuf -n 3)
-MONS=(DP-2 HDMI-A-2 DVI-D-1)
-for i in 0 1 2; do
+mapfile -t MONS < <(hyprctl monitors -j | jq -r '.[].name')
+[ ${#MONS[@]} -eq 0 ] && exit 0
+
+mapfile -t IMGS < <(find "$TARGET" -maxdepth 1 -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" -o -iname "*.gif" \) | shuf -n "${#MONS[@]}")
+
+for i in "${!MONS[@]}"; do
     if [ -n "${IMGS[$i]}" ]; then
         awww img -o "${MONS[$i]}" "${IMGS[$i]}" --transition-type fade --transition-duration 2.5 --transition-fps 60
     else

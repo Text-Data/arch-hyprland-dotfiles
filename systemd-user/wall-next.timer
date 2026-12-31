@@ -1,9 +1,9 @@
 [Unit]
-Description=Change Wallpaper Hourly
+Description=Change Wallpaper Every 30 Seconds
 
 [Timer]
 OnBootSec=3s
-OnUnitActiveSec=1h
+OnUnitActiveSec=30s
 
 [Install]
 WantedBy=timers.target

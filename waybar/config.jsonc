@@ -1,5 +1,4 @@
 {
-  "output": "DP-2",
   "layer": "top",
   "position": "top",
   "height": 34,
@@ -85,7 +84,7 @@
   "custom/music-prev": {
     "format": "",
     "exec": "echo 1",
-    "exec-if": "pgrep -f 'mpv --no-video.*unsorted'",
+    "exec-if": "[ -S /tmp/mpv-music.sock ]",
     "interval": 1,
     "tooltip-format": "Prev (RMB: -10s)",
     "on-click": "playerctl -p mpv previous",
@@ -94,7 +93,7 @@
   "custom/music-next": {
     "format": "",
     "exec": "echo 1",
-    "exec-if": "pgrep -f 'mpv --no-video.*unsorted'",
+    "exec-if": "[ -S /tmp/mpv-music.sock ]",
     "interval": 1,
     "tooltip-format": "Next (RMB: +10s)",
     "on-click": "playerctl -p mpv next",
@@ -103,7 +102,7 @@
   "custom/music-loop": {
     "format": "",
     "exec": "echo 1",
-    "exec-if": "pgrep -f 'mpv --no-video.*unsorted'",
+    "exec-if": "[ -S /tmp/mpv-music.sock ]",
     "interval": 1,
     "tooltip-format": "Loop Mode (Playlist / Track / Off)",
     "on-click": "$HOME/.local/bin/music-ctl loop"
@@ -111,7 +110,7 @@
   "custom/music-shuffle": {
     "format": "",
     "exec": "echo 1",
-    "exec-if": "pgrep -f 'mpv --no-video.*unsorted'",
+    "exec-if": "[ -S /tmp/mpv-music.sock ]",
     "interval": 1,
     "tooltip-format": "Toggle Shuffle",
     "on-click": "$HOME/.local/bin/music-ctl shuffle"

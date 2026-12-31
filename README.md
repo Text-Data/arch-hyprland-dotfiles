@@ -11,7 +11,7 @@ Minimal dark multi-monitor setup for Arch Linux + Hyprland (Lua config, Waybar, 
 ![Radial Menu](screenshots/radial-menu.png)
 
 ## Keybindings
-- `SUPER + Enter` — Terminal (Alacritty)
+- `SUPER + Q` — Terminal (Alacritty)
 - `SUPER + A` — Radial App Launcher (Radiq)
 - `SUPER + P` — Smooth Blur & Opacity Toggle
 - `SUPER + W` — Switch Wallpaper Collection
@@ -22,6 +22,6 @@ Minimal dark multi-monitor setup for Arch Linux + Hyprland (Lua config, Waybar, 
 ## Installation
 
 ```bash
-git clone https://https://github.com
+git clone https://github.com
 cd arch-hyprland-dotfiles && ./install.sh
 ```
