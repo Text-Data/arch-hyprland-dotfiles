@@ -18,14 +18,15 @@ ICON_MAP = {
     "io.missioncenter.MissionCenter": "io.missioncenter.MissionCenter",
 }
 
-WATCH_EVENTS = ("openwindow>>", "closewindow>>", "windowtitle>>", "movewindow>>", "workspace>>")
+WATCH_EVENTS = ("openwindow>>", "closewindow>>", "windowtitle>>", "movewindow>>", "workspace>>", "fullscreen>>", "focusedmon>>")
 
 class MonitorDock(Gtk.Window):
-    def __init__(self, monitor, manager):
+    def __init__(self, monitor, mon_name, manager):
         super().__init__()
         self.manager = manager
+        self.mon_name = mon_name
         GtkLayerShell.init_for_window(self)
-        GtkLayerShell.set_layer(self, GtkLayerShell.Layer.OVERLAY)
+        GtkLayerShell.set_layer(self, GtkLayerShell.Layer.TOP)
         GtkLayerShell.set_exclusive_zone(self, -1)
         GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.TOP, True)
         GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.LEFT, True)
@@ -43,17 +44,27 @@ class MonitorDock(Gtk.Window):
         self.box.get_style_context().add_class("pill")
         self.add(self.box)
 
-    def render(self, groups):
-        if not groups:
+    def render(self, groups, fullscreen_mons, mon_labels):
+        if not groups or self.mon_name in fullscreen_mons:
             self.hide()
             return
 
         for child in self.box.get_children():
             self.box.remove(child)
 
-        for cls, addrs in groups.items():
+        for cls, items in groups.items():
+            addrs = [x[0] for x in items]
+            locs = []
+            for _, mid, ws_id in items:
+                m_lbl = mon_labels.get(mid, f"Mon {mid}")
+                l_lbl = "0" if (ws_id % 10 == 0) else str((ws_id - 1) % 10 + 1)
+                locs.append(f"{m_lbl} · Layer {l_lbl}")
+
+            header = f"{cls} ({len(addrs)})" if len(addrs) > 1 else cls
+            tooltip = header + "\n" + "\n".join(f"• {loc}" for loc in locs)
+
             btn = Gtk.Button()
-            btn.set_tooltip_text(f"{cls} ({len(addrs)})" if len(addrs) > 1 else cls)
+            btn.set_tooltip_text(tooltip)
             btn.connect("clicked", self.manager.on_app_click, cls, addrs)
             btn.connect("button-press-event", self.manager.on_app_middle, addrs)
 
@@ -111,9 +122,18 @@ class DockManager:
         self.cycle_idx = {}
         self.docks = []
 
+        hypr_mons = {}
+        try:
+            for m in json.loads(subprocess.check_output(["hyprctl", "monitors", "-j"]).decode()):
+                hypr_mons[m.get("x", 0)] = m.get("name", "")
+        except Exception:
+            pass
+
         display = Gdk.Display.get_default()
         for i in range(display.get_n_monitors()):
-            self.docks.append(MonitorDock(display.get_monitor(i), self))
+            gmon = display.get_monitor(i)
+            mname = hypr_mons.get(gmon.get_geometry().x, "")
+            self.docks.append(MonitorDock(gmon, mname, self))
 
         self.refresh()
         self.setup_socket_watch()
@@ -165,23 +185,38 @@ class DockManager:
     def refresh(self):
         try:
             clients = json.loads(subprocess.check_output(["hyprctl", "clients", "-j"]).decode())
+            workspaces = json.loads(subprocess.check_output(["hyprctl", "workspaces", "-j"]).decode())
+            monitors = json.loads(subprocess.check_output(["hyprctl", "monitors", "-j"]).decode())
         except Exception:
             return True
+
+        sorted_mons = sorted(monitors, key=lambda m: m.get("x", 0))
+        pos_names = ["Left", "Center", "Right"] if len(sorted_mons) == 3 else [m.get("name", f"Mon {i}") for i, m in enumerate(sorted_mons)]
+        mon_labels = {m.get("id"): pos_names[i] for i, m in enumerate(sorted_mons)}
+
+        active_ws = {m.get("activeWorkspace", {}).get("id") for m in monitors}
+        fullscreen_mons = {
+            w.get("monitor") for w in workspaces
+            if w.get("id") in active_ws and w.get("hasfullscreen")
+        }
 
         groups = {}
         for c in clients:
             cls = c.get("class") or c.get("initialClass") or ""
             if not cls:
                 continue
-            groups.setdefault(cls, []).append(c.get("address", ""))
+            groups.setdefault(cls, []).append((c.get("address", ""), c.get("monitor", 0), c.get("workspace", {}).get("id", 0)))
 
-        state = tuple((k, len(v)) for k, v in groups.items())
+        state = (
+            tuple((k, tuple(v)) for k, v in groups.items()),
+            tuple(sorted(fullscreen_mons))
+        )
         if state == self.last_state:
             return True
         self.last_state = state
 
         for dock in self.docks:
-            dock.render(groups)
+            dock.render(groups, fullscreen_mons, mon_labels)
         return True
 
 manager = DockManager()
