@@ -64,3 +64,5 @@ _clean_failed_history() {
 
 add-zsh-hook preexec _record_last_cmd
 add-zsh-hook precmd _clean_failed_history
+
+alias BACKUP='REPO="/mnt/Storage/ArchBackup/2026-12-31_01-04"; cp -r ~/.config/hypr ~/.config/waybar ~/.config/radiq ~/.config/alacritty ~/.config/rofi "$REPO/" && cp -r ~/.local/bin/* "$REPO/local-bin/" && cp ~/.zshrc "$REPO/zshrc.bak" && pacman -Qqe > "$REPO/pkglist.txt" && find "$REPO" -type f ! -path "$REPO/.git/*" ! -path "$REPO/screenshots/*" -exec sed -i "s|$HOME|\$HOME|g" {} + && git -C "$REPO" add . && git -C "$REPO" commit -m "Sync configs" && git -C "$REPO" push && echo "Синхронизировано с GitHub!"'

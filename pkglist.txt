@@ -13,6 +13,7 @@ cava
 cbonsai
 cmake
 cmatrix
+discord
 efibootmgr
 fastfetch
 ffmpegthumbnailer
@@ -82,7 +83,6 @@ thunar-volman
 ttf-jetbrains-mono-nerd
 tty-clock
 tumbler
-vesktop-bin
 vulkan-radeon
 waybar
 wireplumber

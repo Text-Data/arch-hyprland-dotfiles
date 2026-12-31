@@ -1,0 +1,16 @@
+{
+  "SKIP_HOST_UPDATE": true,
+  "openH264Enabled": true,
+  "BACKGROUND_COLOR": "#000000",
+  "offloadAdmControls": true,
+  "DESKTOP_TTI_HTTP_CDT": true,
+  "chromiumSwitches": {},
+  "IS_MAXIMIZED": true,
+  "IS_MINIMIZED": false,
+  "WINDOW_BOUNDS": {
+    "x": 314,
+    "y": 180,
+    "width": 1292,
+    "height": 742
+  }
+}
