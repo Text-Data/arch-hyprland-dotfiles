@@ -24,7 +24,12 @@ case "$1" in
         ;;
     shuffle)
         send_ipc '{ "command": ["cycle", "shuffle"] }'
-        notify-send -t 1500 "Music" "Shuffle: Toggled"
+        SH=$(printf '{ "command": ["get_property", "shuffle"] }\n' | socat - "$SOCK" 2>/dev/null | grep -o '"data":[^,}]*' | cut -d: -f2)
+        if [ "$SH" = "true" ]; then
+            notify-send -t 1500 "Music" "Random: On"
+        else
+            notify-send -t 1500 "Music" "Random: Off"
+        fi
         ;;
     seek-fwd) send_ipc '{ "command": ["seek", 10] }' ;;
     seek-back) send_ipc '{ "command": ["seek", -10] }' ;;
