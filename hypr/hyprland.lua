@@ -312,3 +312,5 @@ hl.bind("SUPER + down",        hl.dsp.exec_cmd("$HOME/.local/bin/music-ctl loop"
 hl.bind("SUPER + CTRL + down", hl.dsp.exec_cmd("$HOME/.local/bin/music-ctl shuffle"))
 hl.bind("SUPER + left",        hl.dsp.exec_cmd("playerctl -p mpv previous"))
 hl.bind("SUPER + right",       hl.dsp.exec_cmd("playerctl -p mpv next"))
+
+hl.config({ cursor = { no_warps = true } })
