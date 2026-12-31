@@ -52,6 +52,7 @@ mpv-mpris
 neovim
 networkmanager
 ninja
+ntfs-3g
 obs-studio
 openssh
 os-prober
