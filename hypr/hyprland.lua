@@ -1,3 +1,4 @@
+hl.exec_cmd("$HOME/.local/bin/autostart.sh")
 
 -- Please note not all available settings / options are set here.
 
@@ -197,7 +198,7 @@ local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("/home/TextData/.local/bin/toggle-blur"))
+hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("$HOME/.local/bin/toggle-blur"))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen(0))
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 
@@ -208,21 +209,16 @@ hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
 
 -- Switch workspaces with mainMod + [0-9]
--- Синхронные слои (1..10) сразу на все мониторы
+-- Синхронные слои (1..10) сразу на все 3 монитора
 local mons = { "DP-2", "HDMI-A-2", "DVI-D-1" }
 for i = 1, 10 do
     local key = i % 10
     for idx, m in ipairs(mons) do
         local ws = tostring((idx - 1) * 10 + i)
         hl.workspace_rule({ workspace = ws, monitor = m, default = (i == 1) })
-        hl.bind(mainMod .. ' + ' .. key, hl.dsp.focus({ workspace = ws }))
+        hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = ws }))
     end
-    hl.bind(mainMod .. ' + SHIFT + ' .. key, function()
-        local cur = hl.get_active_monitor() and hl.get_active_monitor().name or mons[1]
-        local offset = 0
-        for idx, m in ipairs(mons) do if m == cur then offset = (idx - 1) * 10 end end
-        hl.dispatch(hl.dsp.window.move({ workspace = tostring(offset + i), follow = true }))
-    end)
+    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = tostring(i) }))
 end
 
 -- Example special workspace (scratchpad)
@@ -295,14 +291,13 @@ dofile(os.getenv("HOME") .. "/.config/hypr/opacity.lua")
 -- Горячие клавиши
 hl.bind("SUPER + T", hl.dsp.exec_cmd("Telegram -workdir /mnt/Storage/ProgrammData/Telegram"))
 hl.bind("SUPER + L", hl.dsp.exec_cmd("hyprlock"))
-hl.bind("SUPER + W", hl.dsp.exec_cmd("/home/TextData/.local/bin/wall-toggle"))
+hl.bind("SUPER + W", hl.dsp.exec_cmd("$HOME/.local/bin/wall-toggle"))
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("missioncenter"))
 hl.bind("Print", hl.dsp.exec_cmd('grim -g "$(slurp)" - | wl-copy'))
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd('grim -g "$(slurp)" ~/screen_$(date +%Y%m%d_%H%M%S).png'))
 
 -- Автозапуск (без дублей при reload)
-hl.exec_cmd("/home/TextData/.local/bin/autostart.sh")
 hl.window_rule({ match = { title = "BindsHelp" }, float = true, size = "760 660", center = true })
-hl.bind("SUPER + F1", hl.dsp.exec_cmd("alacritty -T BindsHelp -e bash -c '/home/TextData/.local/bin/show-binds; read -n 1 -s'"))
+hl.bind("SUPER + F1", hl.dsp.exec_cmd("alacritty -T BindsHelp -e bash -c '$HOME/.local/bin/show-binds; read -n 1 -s'"))
 hl.bind("SUPER + R", hl.dsp.exec_cmd("rofi -show drun"))
 hl.bind("SUPER + A", hl.dsp.exec_cmd("radiqctl toggle"))

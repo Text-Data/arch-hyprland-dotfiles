@@ -6,6 +6,7 @@ asciiquarium
 awww
 base
 base-devel
+bind
 btop
 btrfs-progs
 cava
@@ -21,6 +22,7 @@ firefox
 flatpak
 gamemode
 git
+github-cli
 gobject-introspection
 grim
 grub
@@ -80,6 +82,7 @@ thunar-volman
 ttf-jetbrains-mono-nerd
 tty-clock
 tumbler
+vesktop-bin
 vulkan-radeon
 waybar
 wireplumber

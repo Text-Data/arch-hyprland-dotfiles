@@ -2,7 +2,8 @@
   "pinnedApps": [
     "com.obsproject.Studio.desktop",
     "io.github.elyprismlauncher.ElyPrismLauncher.desktop",
-    "org.vinegarhq.Sober.desktop"
+    "org.vinegarhq.Sober.desktop",
+    "vesktop.desktop"
   ],
   "hotkeyDisplay": "WIN + A",
   "ringOuterRadius": 150,
