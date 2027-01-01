@@ -1,3 +1,4 @@
+hl.env("PATH", os.getenv("HOME") .. "/.local/bin:" .. os.getenv("PATH"))
 
 -- Please note not all available settings / options are set here.
 
@@ -193,7 +194,7 @@ hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("firefox"))
 local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
-hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("$HOME/.local/bin/toggle-blur"))
+hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("toggle-blur"))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen(0))
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 
@@ -213,8 +214,8 @@ for i = 1, 10 do
         local ws = tostring(m.offset + i)
         hl.workspace_rule({ workspace = ws, monitor = m.name, default = (i == 1) })
     end
-    hl.bind(mainMod .. " + " .. key, hl.dsp.exec_cmd("$HOME/.local/bin/ws-sync " .. i))
-    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.exec_cmd("$HOME/.local/bin/ws-move " .. i))
+    hl.bind(mainMod .. " + " .. key, hl.dsp.exec_cmd("ws-sync " .. i))
+    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.exec_cmd("ws-move " .. i))
 end
 
 -- Example special workspace (scratchpad)
@@ -284,14 +285,14 @@ dofile(os.getenv("HOME") .. "/.config/hypr/opacity.lua")
 
 -- Горячие клавиши
 hl.bind("SUPER + L", hl.dsp.exec_cmd("hyprlock"))
-hl.bind("SUPER + W", hl.dsp.exec_cmd("$HOME/.local/bin/wall-toggle"))
+hl.bind("SUPER + W", hl.dsp.exec_cmd("wall-toggle"))
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("alacritty -T Btop -e btop"))
-hl.bind("Print", hl.dsp.exec_cmd("$HOME/.local/bin/screenshot-region"))
+hl.bind("Print", hl.dsp.exec_cmd("screenshot-region"))
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd('grim -o "$(hyprctl activeworkspace -j | jq -r .monitor)" - | wl-copy'))
 
 -- Автозапуск (без дублей при reload)
 hl.window_rule({ match = { title = "BindsHelp" }, float = true, size = "760 660", center = true })
-hl.bind("SUPER + F1", hl.dsp.exec_cmd("alacritty -T Keybinds -e bash -c '$HOME/.local/bin/show-binds; read -n 1 -s'"))
+hl.bind("SUPER + F1", hl.dsp.exec_cmd("alacritty -T Keybinds -e bash -c 'show-binds; read -n 1 -s'"))
 hl.bind("SUPER + A", hl.dsp.exec_cmd("radiqctl toggle"))
 
 -- Нативный автозапуск при старте сессии (строго 1 раз, без дублей при reload)
@@ -302,18 +303,18 @@ hl.bind("SUPER + A", hl.dsp.exec_cmd("radiqctl toggle"))
 
 -- Стандартная инициализация сессии systemd --user
 hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP && systemctl --user start graphical-session.target")
-hl.bind("SUPER + SHIFT + M", hl.dsp.exec_cmd("$HOME/.local/bin/music-play"))
+hl.bind("SUPER + SHIFT + M", hl.dsp.exec_cmd("music-play"))
 
 hl.bind("SUPER + up",          hl.dsp.exec_cmd("playerctl -p mpv play-pause"))
-hl.bind("SUPER + down",        hl.dsp.exec_cmd("$HOME/.local/bin/music-ctl loop"))
+hl.bind("SUPER + down",        hl.dsp.exec_cmd("music-ctl loop"))
 hl.bind("SUPER + left",        hl.dsp.exec_cmd("playerctl -p mpv previous"))
 hl.bind("SUPER + right",       hl.dsp.exec_cmd("playerctl -p mpv next"))
 
 hl.config({ cursor = { no_warps = true } })
 
 hl.bind("SUPER + SHIFT + E", hl.dsp.exec_cmd("alacritty -e yazi"))
-hl.bind("SUPER + SHIFT + A", hl.dsp.exec_cmd("$HOME/.local/bin/win-move-mon left"))
-hl.bind("SUPER + SHIFT + D", hl.dsp.exec_cmd("$HOME/.local/bin/win-move-mon right"))
+hl.bind("SUPER + SHIFT + A", hl.dsp.exec_cmd("win-move-mon left"))
+hl.bind("SUPER + SHIFT + D", hl.dsp.exec_cmd("win-move-mon right"))
 for n = 1, 9 do
 end
 hl.bind("SUPER + E", hl.dsp.exec_cmd("nemo"))
@@ -325,5 +326,5 @@ hl.window_rule({ match = { class = "^nm-connection-editor$" }, float = true, cen
 
 hl.window_rule({ match = { title = "^Keybinds$" }, float = true, center = true, size = "740 940" })
 for n = 0, 9 do
-    hl.bind("SUPER + CTRL + " .. n, hl.dsp.exec_cmd("$HOME/.local/bin/dock-focus " .. n))
+    hl.bind("SUPER + CTRL + " .. n, hl.dsp.exec_cmd("dock-focus " .. n))
 end

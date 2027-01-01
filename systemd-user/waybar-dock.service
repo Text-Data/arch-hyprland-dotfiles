@@ -4,7 +4,7 @@ BindsTo=waybar.service
 After=waybar.service
 
 [Service]
-ExecStart=$HOME/.local/bin/waybar-dock
+ExecStart=%h/.local/bin/waybar-dock
 Restart=on-failure
 RestartSec=1
 

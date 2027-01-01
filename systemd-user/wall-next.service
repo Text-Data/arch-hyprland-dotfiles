@@ -3,4 +3,4 @@ Description=Next Wallpaper
 
 [Service]
 Type=oneshot
-ExecStart=$HOME/.local/bin/wall-next
+ExecStart=%h/.local/bin/wall-next
