@@ -118,7 +118,7 @@ class MonitorDock(Gtk.Window):
         if event.button == 1:
             self.manager.start_drag(cls, event.x, event.x_root)
         elif event.button == 2 and addrs:
-            subprocess.Popen(["hyprctl", "dispatch", f"hl.dsp.window.close({{ window = 'address:{addrs[-1]}' }})"], stdout=subprocess.DEVNULL)
+            subprocess.Popen(["hyprctl", "dispatch", f"closewindow address:{addrs[-1]}"], stdout=subprocess.DEVNULL)
 
     def on_motion(self, widget, event):
         if self.manager.dragging_cls is not None:
@@ -318,7 +318,7 @@ class DockManager:
             items = self.groups.get(cls, [])
             addrs = [x[0] for x in items]
             if addrs and cls != self.active_cls:
-                subprocess.Popen(["hyprctl", "dispatch", f"hl.dsp.focus({{ window = 'address:{addrs[0]}' }})"], stdout=subprocess.DEVNULL)
+                subprocess.Popen(["hyprctl", "dispatch", f"focuswindow address:{addrs[0]}"], stdout=subprocess.DEVNULL)
 
     def setup_socket_watch(self):
         runtime = os.environ.get("XDG_RUNTIME_DIR", "")

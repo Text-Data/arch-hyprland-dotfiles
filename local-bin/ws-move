@@ -4,11 +4,8 @@ WIN=$(hyprctl activewindow -j)
 ADDR=$(echo "$WIN" | jq -r '.address // empty')
 [ -z "$ADDR" ] && exit 0
 
-CUR_WS=$(echo "$WIN" | jq -r '.workspace.id // 1')
 MON_ID=$(echo "$WIN" | jq -r '.monitor // 0')
 IDX=$(hyprctl monitors -j | jq -r "sort_by(.x) | map(.id) | index($MON_ID) // 0")
-
 TARGET_WS=$((IDX * 10 + N))
-[ "$CUR_WS" = "$TARGET_WS" ] && exit 0
 
-hyprctl --batch "dispatch hl.dsp.window.move({ workspace = '$TARGET_WS', address = '$ADDR' }) ; dispatch hl.dsp.focus({ workspace = '$CUR_WS' })"
+hyprctl dispatch movetoworkspacesilent "$TARGET_WS,address:$ADDR"

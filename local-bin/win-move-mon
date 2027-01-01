@@ -27,4 +27,4 @@ else
 fi
 
 TARGET_WS=$(( TARGET_IDX * 10 + LAYER ))
-hyprctl --batch "dispatch hl.dsp.window.move({ workspace = '$TARGET_WS', address = '$ADDR' }) ; dispatch hl.dsp.focus({ window = 'address:$ADDR' })"
+hyprctl --batch "dispatch movetoworkspace $TARGET_WS,address:$ADDR ; dispatch focuswindow address:$ADDR"

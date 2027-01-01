@@ -26,5 +26,5 @@ except Exception:
 if active in addrs:
     sys.exit(0)
 
-subprocess.run(["hyprctl", "dispatch", f"hl.dsp.focus({{ window = 'address:{addrs[0]}' }})"], stdout=subprocess.DEVNULL)
+subprocess.run(["hyprctl", "dispatch", f"focuswindow address:{addrs[0]}"], stdout=subprocess.DEVNULL)
 PY
