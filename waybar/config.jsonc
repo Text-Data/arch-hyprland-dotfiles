@@ -39,7 +39,7 @@
     "format": "VOL {volume}%",
     "format-muted": "MUTE",
     "tooltip-format": "{desc}\nLMB: Mixer (Devices & Mic) | RMB: Mute | Scroll: Volume",
-    "on-click": "$HOME/.local/bin/waybar-popup pavucontrol",
+    "on-click": "/home/TextData/.local/bin/waybar-popup pavucontrol",
     "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
     "on-scroll-up": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+",
     "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
@@ -49,13 +49,13 @@
     "format-wifi": "WIFI",
     "format-disconnected": "OFF",
     "tooltip-format": "{ifname}: {ipaddr}\nLMB: Network Settings",
-    "on-click": "$HOME/.local/bin/waybar-popup nm-connection-editor"
+    "on-click": "/home/TextData/.local/bin/waybar-popup nm-connection-editor"
   },
   "clock": {
     "interval": 1,
     "format": "{:%H:%M:%S}",
     "tooltip": false,
-    "on-click": "$HOME/.local/bin/waybar-cal"
+    "on-click": "/home/TextData/.local/bin/waybar-cal"
   },
   "mpris": {
     "player": "mpv",
@@ -66,11 +66,13 @@
       "paused": ""
     },
     "max-length": 28,
-    "tooltip": false,
+    "tooltip": true,
     "on-click": "playerctl -p mpv play-pause",
     "on-click-right": "pkill -x mpv; rm -f /tmp/mpv-music.sock; pkill -RTMIN+8 waybar",
     "on-scroll-up": "playerctl -p mpv next",
-    "on-scroll-down": "playerctl -p mpv previous"
+    "on-scroll-down": "playerctl -p mpv previous",
+    "tooltip-format": "{title}  [{position}/{length}]",
+    "interval": 1
   },
   "hyprland/workspaces": {
     "format": "{icon}",
@@ -109,8 +111,8 @@
     "on-click": "activate",
     "all-outputs": false,
     "active-only": true,
-    "on-scroll-up": "$HOME/.local/bin/ws-sync-step next",
-    "on-scroll-down": "$HOME/.local/bin/ws-sync-step prev",
+    "on-scroll-up": "/home/TextData/.local/bin/ws-sync-step next",
+    "on-scroll-down": "/home/TextData/.local/bin/ws-sync-step prev",
     "tooltip": false
   },
   "group/music-pill": {
@@ -129,7 +131,7 @@
     "exec-if": "pgrep -x mpv >/dev/null",
     "tooltip": false,
     "on-click": "playerctl -p mpv previous",
-    "on-click-right": "$HOME/.local/bin/music-ctl seek-back",
+    "on-click-right": "/home/TextData/.local/bin/music-ctl seek-back",
     "signal": 8
   },
   "custom/music-next": {
@@ -138,7 +140,7 @@
     "exec-if": "pgrep -x mpv >/dev/null",
     "tooltip": false,
     "on-click": "playerctl -p mpv next",
-    "on-click-right": "$HOME/.local/bin/music-ctl seek-fwd",
+    "on-click-right": "/home/TextData/.local/bin/music-ctl seek-fwd",
     "signal": 8
   },
   "custom/music-loop": {
@@ -146,7 +148,7 @@
     "exec": "echo 1",
     "exec-if": "pgrep -x mpv >/dev/null",
     "tooltip": false,
-    "on-click": "$HOME/.local/bin/music-ctl loop",
+    "on-click": "/home/TextData/.local/bin/music-ctl loop",
     "signal": 8
   },
   "custom/music-shuffle": {
@@ -154,7 +156,7 @@
     "exec": "echo 1",
     "exec-if": "pgrep -x mpv >/dev/null",
     "tooltip": false,
-    "on-click": "$HOME/.local/bin/music-ctl shuffle",
+    "on-click": "/home/TextData/.local/bin/music-ctl shuffle",
     "signal": 8
   }
 }
