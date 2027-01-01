@@ -89,7 +89,7 @@
     "interval": 1,
     "tooltip-format": "Prev (RMB: -10s)",
     "on-click": "playerctl -p mpv previous",
-    "on-click-right": "/home/TextData/.local/bin/music-ctl seek-back"
+    "on-click-right": "$HOME/.local/bin/music-ctl seek-back"
   },
   "custom/music-next": {
     "format": "",
@@ -98,7 +98,7 @@
     "interval": 1,
     "tooltip-format": "Next (RMB: +10s)",
     "on-click": "playerctl -p mpv next",
-    "on-click-right": "/home/TextData/.local/bin/music-ctl seek-fwd"
+    "on-click-right": "$HOME/.local/bin/music-ctl seek-fwd"
   },
   "custom/music-loop": {
     "format": "",
@@ -106,7 +106,7 @@
     "exec-if": "[ -S /tmp/mpv-music.sock ]",
     "interval": 1,
     "tooltip-format": "Loop Mode (Playlist / Track / Off)",
-    "on-click": "/home/TextData/.local/bin/music-ctl loop"
+    "on-click": "$HOME/.local/bin/music-ctl loop"
   },
   "custom/music-shuffle": {
     "format": "",
@@ -114,7 +114,7 @@
     "exec-if": "[ -S /tmp/mpv-music.sock ]",
     "interval": 1,
     "tooltip-format": "Toggle Shuffle",
-    "on-click": "/home/TextData/.local/bin/music-ctl shuffle"
+    "on-click": "$HOME/.local/bin/music-ctl shuffle"
   },
   "hyprland/workspaces": {
     "format": "{icon}",

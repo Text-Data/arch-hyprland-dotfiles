@@ -1,9 +1,21 @@
 #!/bin/bash
-MON=$(hyprctl activewindow -j | jq -r '.monitorName // "DP-2"')
-case "$MON" in
+N="$1"
+WIN=$(hyprctl activewindow -j)
+ADDR=$(echo "$WIN" | jq -r '.address // empty')
+[ -z "$ADDR" ] && exit 0
+
+CUR_WS=$(echo "$WIN" | jq -r '.workspace.id // 1')
+MON_ID=$(echo "$WIN" | jq -r '.monitor // 0')
+MON_NAME=$(hyprctl monitors -j | jq -r ".[] | select(.id == $MON_ID) | .name")
+
+case "$MON_NAME" in
+    DP-2)     OFFSET=0  ;;
     HDMI-A-2) OFFSET=10 ;;
     DVI-D-1)  OFFSET=20 ;;
     *)        OFFSET=0  ;;
 esac
-WS=$((OFFSET + $1))
-hyprctl dispatch "hl.dsp.window.move({ workspace = '$WS' })"
+
+TARGET_WS=$((OFFSET + N))
+[ "$CUR_WS" = "$TARGET_WS" ] && exit 0
+
+hyprctl --batch "dispatch hl.dsp.window.move({ workspace = '$TARGET_WS', address = '$ADDR' }) ; dispatch hl.dsp.focus({ workspace = '$CUR_WS' })"

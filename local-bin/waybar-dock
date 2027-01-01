@@ -14,7 +14,7 @@ ICON_MAP = {
     "com.obsproject.Studio": "com.obsproject.Studio",
     "io.github.elyprismlauncher.ElyPrismLauncher": "prismlauncher",
     "org.vinegarhq.Sober": "org.vinegarhq.Sober",
-    "thunar": "thunar",
+    "nemo": "nemo",
     "io.missioncenter.MissionCenter": "io.missioncenter.MissionCenter",
 }
 
@@ -44,15 +44,15 @@ class MonitorDock(Gtk.Window):
         self.box.get_style_context().add_class("pill")
         self.add(self.box)
 
-    def render(self, groups, fullscreen_mons, mon_labels):
-        if not groups or self.mon_name in fullscreen_mons:
+    def render(self, ordered_groups, fullscreen_mons, mon_labels):
+        if not ordered_groups or self.mon_name in fullscreen_mons:
             self.hide()
             return
 
         for child in self.box.get_children():
             self.box.remove(child)
 
-        for cls, items in groups.items():
+        for cls, items in ordered_groups:
             addrs = [x[0] for x in items]
             locs = []
             for _, mid, ws_id in items:
@@ -66,7 +66,8 @@ class MonitorDock(Gtk.Window):
             btn = Gtk.Button()
             btn.set_tooltip_text(tooltip)
             btn.connect("clicked", self.manager.on_app_click, cls, addrs)
-            btn.connect("button-press-event", self.manager.on_app_middle, addrs)
+            btn.connect("button-press-event", self.manager.on_app_press, cls, addrs)
+            btn.connect("button-release-event", self.manager.on_app_release, cls)
 
             overlay = Gtk.Overlay()
             pb = self.manager.get_pixbuf(cls)
@@ -120,6 +121,9 @@ class DockManager:
         self.theme = Gtk.IconTheme.get_default()
         self.last_state = None
         self.cycle_idx = {}
+        self.custom_order = []
+        self.drag_src = None
+        self.drag_start_x = 0
         self.docks = []
 
         hypr_mons = {}
@@ -137,6 +141,27 @@ class DockManager:
 
         self.refresh()
         self.setup_socket_watch()
+
+    def on_app_press(self, btn, event, cls, addrs):
+        if event.button == 1:
+            self.drag_src = cls
+            self.drag_start_x = event.x_root
+        elif event.button == 2 and addrs:
+            subprocess.Popen(["hyprctl", "dispatch", f"hl.dsp.window.close({{ window = 'address:{addrs[-1]}' }})"], stdout=subprocess.DEVNULL)
+
+    def on_app_release(self, btn, event, cls):
+        if event.button == 1 and self.drag_src:
+            dx = event.x_root - self.drag_start_x
+            if abs(dx) > 12 and self.drag_src in self.custom_order:
+                idx = self.custom_order.index(self.drag_src)
+                step = 1 if dx > 0 else -1
+                new_idx = max(0, min(len(self.custom_order) - 1, idx + step))
+                if new_idx != idx:
+                    self.custom_order.pop(idx)
+                    self.custom_order.insert(new_idx, self.drag_src)
+                    self.last_state = None
+                    self.refresh()
+            self.drag_src = None
 
     def setup_socket_watch(self):
         runtime = os.environ.get("XDG_RUNTIME_DIR", "")
@@ -178,10 +203,6 @@ class DockManager:
         self.cycle_idx[cls] = idx + 1
         subprocess.Popen(["hyprctl", "dispatch", f"hl.dsp.focus({{ window = 'address:{addrs[idx]}' }})"], stdout=subprocess.DEVNULL)
 
-    def on_app_middle(self, btn, event, addrs):
-        if event.button == 2 and addrs:
-            subprocess.Popen(["hyprctl", "dispatch", f"hl.dsp.window.close({{ window = 'address:{addrs[-1]}' }})"], stdout=subprocess.DEVNULL)
-
     def refresh(self):
         try:
             clients = json.loads(subprocess.check_output(["hyprctl", "clients", "-j"]).decode())
@@ -193,30 +214,31 @@ class DockManager:
         sorted_mons = sorted(monitors, key=lambda m: m.get("x", 0))
         pos_names = ["Left", "Center", "Right"] if len(sorted_mons) == 3 else [m.get("name", f"Mon {i}") for i, m in enumerate(sorted_mons)]
         mon_labels = {m.get("id"): pos_names[i] for i, m in enumerate(sorted_mons)}
-
         active_ws = {m.get("activeWorkspace", {}).get("id") for m in monitors}
         fullscreen_mons = {
             w.get("monitor") for w in workspaces
             if w.get("id") in active_ws and w.get("hasfullscreen")
         }
-
         groups = {}
         for c in clients:
             cls = c.get("class") or c.get("initialClass") or ""
             if not cls:
                 continue
             groups.setdefault(cls, []).append((c.get("address", ""), c.get("monitor", 0), c.get("workspace", {}).get("id", 0)))
-
+        for cls in groups:
+            if cls not in self.custom_order:
+                self.custom_order.append(cls)
+        self.custom_order = [c for c in self.custom_order if c in groups]
+        ordered_groups = [(cls, groups[cls]) for cls in self.custom_order]
         state = (
-            tuple((k, tuple(v)) for k, v in groups.items()),
+            tuple((k, tuple(v)) for k, v in ordered_groups),
             tuple(sorted(fullscreen_mons))
         )
         if state == self.last_state:
             return True
         self.last_state = state
-
         for dock in self.docks:
-            dock.render(groups, fullscreen_mons, mon_labels)
+            dock.render(ordered_groups, fullscreen_mons, mon_labels)
         return True
 
 manager = DockManager()

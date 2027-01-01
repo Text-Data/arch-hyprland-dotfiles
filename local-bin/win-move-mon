@@ -1,0 +1,39 @@
+#!/bin/bash
+DIR="$1"
+WIN=$(hyprctl activewindow -j)
+ADDR=$(echo "$WIN" | jq -r '.address // empty')
+[ -z "$ADDR" ] && exit 0
+
+MON_ID=$(echo "$WIN" | jq -r '.monitor // 0')
+CUR_MON=$(hyprctl monitors -j | jq -r ".[] | select(.id == $MON_ID) | .name")
+WS_ID=$(echo "$WIN" | jq -r '.workspace.id // 1')
+LAYER=$(( (WS_ID - 1) % 10 + 1 ))
+
+mapfile -t MONS < <(hyprctl monitors -j | jq -r 'sort_by(.x) | .[].name')
+COUNT=${#MONS[@]}
+[ "$COUNT" -lt 2 ] && exit 0
+
+IDX=0
+for i in "${!MONS[@]}"; do
+    if [ "${MONS[$i]}" = "$CUR_MON" ]; then
+        IDX=$i
+        break
+    fi
+done
+
+if [ "$DIR" = "left" ]; then
+    TARGET_IDX=$(( (IDX - 1 + COUNT) % COUNT ))
+else
+    TARGET_IDX=$(( (IDX + 1) % COUNT ))
+fi
+
+TARGET_MON="${MONS[$TARGET_IDX]}"
+case "$TARGET_MON" in
+    DP-2)     OFFSET=0  ;;
+    HDMI-A-2) OFFSET=10 ;;
+    DVI-D-1)  OFFSET=20 ;;
+    *)        OFFSET=$(( TARGET_IDX * 10 )) ;;
+esac
+
+TARGET_WS=$(( OFFSET + LAYER ))
+hyprctl --batch "dispatch hl.dsp.window.move({ workspace = '$TARGET_WS', address = '$ADDR' }) ; dispatch hl.dsp.focus({ window = 'address:$ADDR' })"

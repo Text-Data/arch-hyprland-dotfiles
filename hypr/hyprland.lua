@@ -12,7 +12,6 @@ hl.monitor({ output = "DVI-D-1",  mode = "1920x1080@75",  position = "3840x0", s
 
 -- Set programs that you use
 local terminal    = "alacritty"
-local fileManager = "thunar"
 local menu        = "hyprlauncher"
 
 -------------------
@@ -194,8 +193,6 @@ hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("firefox"))
 local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
-hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("$HOME/.local/bin/toggle-blur"))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen(0))
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
@@ -309,8 +306,15 @@ hl.bind("SUPER + SHIFT + M", hl.dsp.exec_cmd("$HOME/.local/bin/music-play"))
 
 hl.bind("SUPER + up",          hl.dsp.exec_cmd("playerctl -p mpv play-pause"))
 hl.bind("SUPER + down",        hl.dsp.exec_cmd("$HOME/.local/bin/music-ctl loop"))
-hl.bind("SUPER + CTRL + down", hl.dsp.exec_cmd("$HOME/.local/bin/music-ctl shuffle"))
 hl.bind("SUPER + left",        hl.dsp.exec_cmd("playerctl -p mpv previous"))
 hl.bind("SUPER + right",       hl.dsp.exec_cmd("playerctl -p mpv next"))
 
 hl.config({ cursor = { no_warps = true } })
+
+hl.bind("SUPER + SHIFT + E", hl.dsp.exec_cmd("alacritty -e yazi"))
+hl.bind("SUPER + SHIFT + A", hl.dsp.exec_cmd("$HOME/.local/bin/win-move-mon left"))
+hl.bind("SUPER + SHIFT + D", hl.dsp.exec_cmd("$HOME/.local/bin/win-move-mon right"))
+for n = 1, 9 do
+end
+hl.bind("SUPER + E", hl.dsp.exec_cmd("nemo"))
+hl.bind("SUPER + T", hl.dsp.window.float({ action = "toggle" }))
