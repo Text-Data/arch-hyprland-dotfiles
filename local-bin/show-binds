@@ -8,6 +8,7 @@ cat << 'TXT'
   Win + B               Open browser
   Win + E               Open file manager
   Win + Shift + E       Open terminal file manager
+  Win + V               Clipboard history
   Win + F               Toggle fullscreen
   Win + T               Toggle floating mode
   Win + P               Toggle blur & opacity

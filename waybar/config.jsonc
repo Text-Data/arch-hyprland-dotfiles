@@ -132,7 +132,8 @@
     "tooltip": false,
     "on-click": "playerctl -p mpv previous",
     "on-click-right": "music-ctl seek-back",
-    "signal": 8
+    "signal": 8,
+    "interval": 1
   },
   "custom/music-next": {
     "format": "",
@@ -141,7 +142,8 @@
     "tooltip": false,
     "on-click": "playerctl -p mpv next",
     "on-click-right": "music-ctl seek-fwd",
-    "signal": 8
+    "signal": 8,
+    "interval": 1
   },
   "custom/music-loop": {
     "format": "",
@@ -149,7 +151,8 @@
     "exec-if": "pgrep -x mpv >/dev/null",
     "tooltip": false,
     "on-click": "music-ctl loop",
-    "signal": 8
+    "signal": 8,
+    "interval": 1
   },
   "custom/music-shuffle": {
     "format": "",
@@ -157,6 +160,7 @@
     "exec-if": "pgrep -x mpv >/dev/null",
     "tooltip": false,
     "on-click": "music-ctl shuffle",
-    "signal": 8
+    "signal": 8,
+    "interval": 1
   }
 }

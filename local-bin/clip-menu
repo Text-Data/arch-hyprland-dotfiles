@@ -1,0 +1,24 @@
+#!/bin/bash
+if [ "$1" = "--ui" ]; then
+    (
+        sleep 0.25
+        while true; do
+            title=$(hyprctl activewindow -j 2>/dev/null | python3 -c "import sys,json; print(json.load(sys.stdin).get('title',''))" 2>/dev/null)
+            if [ "$title" != "Clipboard" ]; then
+                kill -TERM $$ 2>/dev/null
+                exit 0
+            fi
+            sleep 0.15
+        done
+    ) &
+    WATCHER=$!
+    trap "kill $WATCHER 2>/dev/null" EXIT
+
+    selected=$(cliphist list | fzf --no-sort --reverse --prompt="Clipboard > " --border=none --color="bg+:#27272a,fg+:#ffffff,hl:#a855f7,hl+:#a855f7,prompt:#a855f7,pointer:#a855f7")
+    if [ -n "$selected" ]; then
+        printf '%s\n' "$selected" | cliphist decode | wl-copy
+    fi
+    exit 0
+fi
+
+alacritty -T Clipboard -e "$0" --ui

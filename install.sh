@@ -6,6 +6,7 @@ mkdir -p "$HOME/.config/systemd/user" "$HOME/.local/bin" "$HOME/.local/share/app
 cp -r hypr waybar radiq alacritty yazi "$HOME/.config/"
 cp -r systemd-user/* "$HOME/.config/systemd/user/"
 cp -r local-bin/* "$HOME/.local/bin/"
+cp -r applications/* "$HOME/.local/share/applications/"
 [ -f user-paths.env.example ] && [ ! -f "$HOME/.config/user-paths.env" ] && cp user-paths.env.example "$HOME/.config/user-paths.env"
 cp zshrc.bak "$HOME/.zshrc"
 chmod +x "$HOME/.local/bin/"*

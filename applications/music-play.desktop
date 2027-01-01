@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Music Player (Waybar)
+Exec=music-play %f
+MimeType=audio/mpeg;audio/flac;audio/ogg;audio/wav;audio/mp4;audio/x-opus+ogg;
+NoDisplay=true

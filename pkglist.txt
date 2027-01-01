@@ -9,6 +9,7 @@ bind
 btop
 btrfs-progs
 cava
+cliphist
 cmake
 discord
 efibootmgr

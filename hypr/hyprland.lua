@@ -8,7 +8,7 @@ hl.env("PATH", os.getenv("HOME") .. "/.local/bin:" .. os.getenv("PATH"))
 
 -- See https://wiki.hypr.land/configuring/core/monitors/
 hl.monitor({ output = "DP-2",     mode = "1920x1080@180", position = "0x0",    scale = 1, bitdepth = 8 })
-hl.monitor({ output = "HDMI-A-2", mode = "1920x1080@75",  position = "1920x0", scale = 1 })
+hl.monitor({ output = "HDMI-A-2", mode = "1920x1080@60",  position = "1920x0", scale = 1 })
 hl.monitor({ output = "DVI-D-1",  mode = "1920x1080@75",  position = "3840x0", scale = 1 })
 hl.monitor({ output = "",         mode = "preferred",     position = "auto",   scale = 1 })
 
@@ -326,3 +326,9 @@ hl.window_rule({ match = { title = "^Keybinds$" }, float = true, center = true, 
 for n = 0, 9 do
     hl.bind("SUPER + CTRL + " .. n, hl.dsp.exec_cmd("dock-focus " .. n))
 end
+
+hl.env("LIBVA_DRIVER_NAME", "radeonsi")
+hl.env("VDPAU_DRIVER", "radeonsi")
+hl.window_rule({ match = { title = "^Clipboard$" }, float = true, center = true, size = "680 420" })
+hl.exec_cmd("pgrep -f 'cliphist store' >/dev/null || wl-paste --type text --watch cliphist store")
+hl.bind("SUPER + V", hl.dsp.exec_cmd("$HOME/.local/bin/clip-menu"))

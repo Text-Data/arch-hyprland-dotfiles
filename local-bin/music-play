@@ -3,6 +3,15 @@
 DIR="${MUSIC_DIR:-$HOME/Music}"
 SOCK="/tmp/mpv-music.sock"
 
+if [ -n "$1" ]; then
+    pkill -x mpv 2>/dev/null
+    rm -f "$SOCK"
+    setsid -f mpv --no-video --loop-playlist=inf --input-ipc-server="$SOCK" "$1" >/dev/null 2>&1
+    sleep 0.15
+    systemctl --user kill -s RTMIN+8 waybar.service 2>/dev/null || pkill -RTMIN+8 waybar
+    exit 0
+fi
+
 if pgrep -x mpv >/dev/null; then
     playerctl -p mpv play-pause
 else
@@ -10,5 +19,5 @@ else
     rm -f "$SOCK"
     setsid -f mpv --no-video --shuffle --loop-playlist=inf --input-ipc-server="$SOCK" "$DIR" >/dev/null 2>&1
     sleep 0.15
-    pkill -RTMIN+8 waybar
+    systemctl --user kill -s RTMIN+8 waybar.service 2>/dev/null || pkill -RTMIN+8 waybar
 fi
