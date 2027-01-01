@@ -1,24 +1,198 @@
-#!/bin/bash
-if [ "$1" = "--ui" ]; then
-    (
-        sleep 0.25
-        while true; do
-            title=$(hyprctl activewindow -j 2>/dev/null | python3 -c "import sys,json; print(json.load(sys.stdin).get('title',''))" 2>/dev/null)
-            if [ "$title" != "Clipboard" ]; then
-                kill -TERM $$ 2>/dev/null
-                exit 0
-            fi
-            sleep 0.15
-        done
-    ) &
-    WATCHER=$!
-    trap "kill $WATCHER 2>/dev/null" EXIT
+#!/usr/bin/env python3
+import os, sys, signal, subprocess, json, gi
+gi.require_version('Gtk', '3.0')
+gi.require_version('GtkLayerShell', '0.1')
+from gi.repository import Gtk, Gdk, GtkLayerShell, Pango
 
-    selected=$(cliphist list | fzf --no-sort --reverse --prompt="Clipboard > " --border=none --color="bg+:#27272a,fg+:#ffffff,hl:#a855f7,hl+:#a855f7,prompt:#a855f7,pointer:#a855f7")
-    if [ -n "$selected" ]; then
-        printf '%s\n' "$selected" | cliphist decode | wl-copy
-    fi
-    exit 0
-fi
+PID_FILE = "/tmp/clip-menu.pid"
 
-alacritty -T Clipboard -e "$0" --ui
+if os.path.exists(PID_FILE):
+    try:
+        with open(PID_FILE) as f:
+            os.kill(int(f.read().strip()), signal.SIGTERM)
+        os.remove(PID_FILE)
+        sys.exit(0)
+    except Exception:
+        try:
+            os.remove(PID_FILE)
+        except Exception:
+            pass
+
+with open(PID_FILE, "w") as f:
+    f.write(str(os.getpid()))
+
+def cleanup(*_):
+    try:
+        if os.path.exists(PID_FILE):
+            os.remove(PID_FILE)
+    except Exception:
+        pass
+    Gtk.main_quit()
+
+signal.signal(signal.SIGTERM, cleanup)
+signal.signal(signal.SIGINT, cleanup)
+
+try:
+    raw_lines = subprocess.check_output(["cliphist", "list"]).decode("utf-8", errors="replace").splitlines()
+except Exception:
+    raw_lines = []
+
+items = []
+for line in raw_lines[:100]:
+    parts = line.split("\t", 1)
+    if len(parts) == 2:
+        items.append((line, parts[1].strip()))
+
+class ClipboardPopup(Gtk.Window):
+    def __init__(self):
+        super().__init__()
+        GtkLayerShell.init_for_window(self)
+        GtkLayerShell.set_layer(self, GtkLayerShell.Layer.OVERLAY)
+        GtkLayerShell.set_keyboard_mode(self, GtkLayerShell.KeyboardMode.EXCLUSIVE)
+        GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.TOP, True)
+        GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.BOTTOM, True)
+        GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.LEFT, True)
+        GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.RIGHT, True)
+        GtkLayerShell.set_exclusive_zone(self, -1)
+        GtkLayerShell.set_namespace(self, "clip-menu")
+
+        display = Gdk.Display.get_default()
+        try:
+            monitors = json.loads(subprocess.check_output(["hyprctl", "monitors", "-j"]).decode())
+            focused = next((m for m in monitors if m.get("focused")), None)
+            if focused:
+                fx = focused.get("x", 0)
+                for i in range(display.get_n_monitors()):
+                    gmon = display.get_monitor(i)
+                    if gmon.get_geometry().x == fx:
+                        GtkLayerShell.set_monitor(self, gmon)
+                        break
+        except Exception:
+            pass
+
+        self.set_app_paintable(True)
+        visual = self.get_screen().get_rgba_visual()
+        if visual:
+            self.set_visual(visual)
+
+        css = Gtk.CssProvider()
+        css.load_from_data(b"""
+        window { background: rgba(0, 0, 0, 0.01); }
+        .clip-box {
+            background: rgba(15, 15, 20, 0.96);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 12px;
+            padding: 12px;
+        }
+        entry {
+            background: rgba(24, 24, 32, 0.95);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-family: "JetBrainsMono Nerd Font";
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+        list { background: transparent; }
+        row {
+            padding: 7px 10px;
+            border-radius: 7px;
+            color: #d4d4d8;
+            font-family: "JetBrainsMono Nerd Font";
+            font-size: 12px;
+        }
+        row:selected {
+            background: #27272a;
+            color: #ffffff;
+        }
+        """)
+        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+        bg_event = Gtk.EventBox()
+        bg_event.set_visible_window(False)
+        bg_event.connect("button-press-event", lambda *_: cleanup())
+        self.add(bg_event)
+
+        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        outer.get_style_context().add_class("clip-box")
+        outer.set_size_request(560, 380)
+
+        self.entry = Gtk.Entry()
+        self.entry.set_placeholder_text("Search clipboard...")
+        self.entry.connect("changed", self.on_filter)
+        self.entry.connect("activate", self.on_activate)
+        outer.pack_start(self.entry, False, False, 0)
+
+        scroll = Gtk.ScrolledWindow()
+        scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        self.listbox = Gtk.ListBox()
+        self.listbox.set_selection_mode(Gtk.SelectionMode.SINGLE)
+        self.listbox.connect("row-activated", self.on_row_activated)
+        scroll.add(self.listbox)
+        outer.pack_start(scroll, True, True, 0)
+
+        card_wrap = Gtk.EventBox()
+        card_wrap.set_halign(Gtk.Align.CENTER)
+        card_wrap.set_valign(Gtk.Align.CENTER)
+        card_wrap.add(outer)
+        card_wrap.connect("button-press-event", lambda *_: True)
+        bg_event.add(card_wrap)
+
+        self.connect("key-press-event", self.on_key)
+        self.populate("")
+        self.show_all()
+        self.entry.grab_focus()
+
+    def populate(self, query):
+        for child in self.listbox.get_children():
+            self.listbox.remove(child)
+        q = query.lower()
+        for raw, preview in items:
+            if q in preview.lower():
+                row = Gtk.ListBoxRow()
+                row.raw_line = raw
+                lbl = Gtk.Label(label=preview)
+                lbl.set_xalign(0.0)
+                lbl.set_ellipsize(Pango.EllipsizeMode.END)
+                row.add(lbl)
+                self.listbox.add(row)
+        self.listbox.show_all()
+        first = self.listbox.get_row_at_index(0)
+        if first:
+            self.listbox.select_row(first)
+
+    def on_filter(self, entry):
+        self.populate(entry.get_text())
+
+    def select_and_copy(self, row):
+        if row and hasattr(row, "raw_line"):
+            p = subprocess.Popen(["cliphist", "decode"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+            decoded, _ = p.communicate(row.raw_line.encode("utf-8"))
+            subprocess.run(["wl-copy"], input=decoded)
+        cleanup()
+
+    def on_row_activated(self, _lb, row):
+        self.select_and_copy(row)
+
+    def on_activate(self, _entry):
+        self.select_and_copy(self.listbox.get_selected_row())
+
+    def on_key(self, _win, event):
+        if event.keyval == Gdk.KEY_Escape:
+            cleanup()
+            return True
+        if event.keyval in (Gdk.KEY_Down, Gdk.KEY_Up):
+            cur = self.listbox.get_selected_row()
+            idx = cur.get_index() if cur else -1
+            nxt = self.listbox.get_row_at_index(idx + 1 if event.keyval == Gdk.KEY_Down else max(0, idx - 1))
+            if nxt:
+                self.listbox.select_row(nxt)
+                nxt.grab_focus()
+                self.entry.grab_focus()
+                self.entry.set_position(-1)
+            return True
+        return False
+
+win = ClipboardPopup()
+Gtk.main()

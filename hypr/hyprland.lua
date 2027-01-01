@@ -238,8 +238,8 @@ hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-")
 
 -- Requires playerctl
 hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })
-hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
+hl.bind("XF86AudioPause", hl.dsp.exec_cmd("music-play"), { locked = true })
+hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("music-play"), { locked = true })
 hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
 
 --------------------------------
@@ -292,7 +292,7 @@ hl.bind("SHIFT + Print", hl.dsp.exec_cmd('grim -o "$(hyprctl activeworkspace -j 
 
 -- Автозапуск (без дублей при reload)
 hl.window_rule({ match = { title = "BindsHelp" }, float = true, size = "760 660", center = true })
-hl.bind("SUPER + F1", hl.dsp.exec_cmd("alacritty -T Keybinds -e bash -c 'show-binds; read -n 1 -s'"))
+hl.bind("SUPER + F1", hl.dsp.exec_cmd("$HOME/.local/bin/show-binds"))
 hl.bind("SUPER + A", hl.dsp.exec_cmd("radiqctl toggle"))
 
 -- Нативный автозапуск при старте сессии (строго 1 раз, без дублей при reload)
@@ -305,8 +305,9 @@ hl.bind("SUPER + A", hl.dsp.exec_cmd("radiqctl toggle"))
 hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP && systemctl --user start graphical-session.target")
 hl.bind("SUPER + SHIFT + M", hl.dsp.exec_cmd("music-play"))
 
-hl.bind("SUPER + up",          hl.dsp.exec_cmd("playerctl -p mpv play-pause"))
+hl.bind("SUPER + up",          hl.dsp.exec_cmd("music-play"))
 hl.bind("SUPER + down",        hl.dsp.exec_cmd("music-ctl loop"))
+hl.bind("SUPER + SHIFT + down", hl.dsp.exec_cmd("music-ctl shuffle"))
 hl.bind("SUPER + left",        hl.dsp.exec_cmd("playerctl -p mpv previous"))
 hl.bind("SUPER + right",       hl.dsp.exec_cmd("playerctl -p mpv next"))
 
@@ -322,13 +323,11 @@ hl.window_rule({ match = { title = "^Btop$" }, float = true, center = true, size
 hl.window_rule({ match = { class = "^org[.]pulseaudio[.]pavucontrol$" }, float = true, center = true, size = "820 560" })
 hl.window_rule({ match = { class = "^nm-connection-editor$" }, float = true, center = true, size = "720 520" })
 
-hl.window_rule({ match = { title = "^Keybinds$" }, float = true, center = true, size = "740 940" })
 for n = 0, 9 do
     hl.bind("SUPER + CTRL + " .. n, hl.dsp.exec_cmd("dock-focus " .. n))
 end
 
 hl.env("LIBVA_DRIVER_NAME", "radeonsi")
 hl.env("VDPAU_DRIVER", "radeonsi")
-hl.window_rule({ match = { title = "^Clipboard$" }, float = true, center = true, size = "680 420" })
 hl.exec_cmd("pgrep -f 'cliphist store' >/dev/null || wl-paste --type text --watch cliphist store")
 hl.bind("SUPER + V", hl.dsp.exec_cmd("$HOME/.local/bin/clip-menu"))

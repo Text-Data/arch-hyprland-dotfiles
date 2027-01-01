@@ -1,43 +1,199 @@
-#!/bin/bash
-cat << 'TXT'
-  KEYBINDINGS
+#!/usr/bin/env python3
+import os, sys, signal, subprocess, json, gi
+gi.require_version('Gtk', '3.0')
+gi.require_version('GtkLayerShell', '0.1')
+from gi.repository import Gtk, Gdk, GtkLayerShell
 
-  [ Windows & Apps ]
-  Win + Q               Open terminal
-  Win + C               Close active window
-  Win + B               Open browser
-  Win + E               Open file manager
-  Win + Shift + E       Open terminal file manager
-  Win + V               Clipboard history
-  Win + F               Toggle fullscreen
-  Win + T               Toggle floating mode
-  Win + P               Toggle blur & opacity
-  Win + A               Open radial app launcher
-  Win + LMB / RMB       Drag / resize window
-  Ctrl + Shift + Esc    Task manager
+PID_FILE = "/tmp/show-binds.pid"
 
-  [ Workspaces & Monitors ]
-  Win + 1..0            Switch synced workspace layer
-  Win + Shift + 1..0    Move window to workspace layer
-  Win + Shift + A / D   Move window to left / right monitor
-  Win + Ctrl + 1..0     Focus app from dock by index
+if os.path.exists(PID_FILE):
+    try:
+        with open(PID_FILE) as f:
+            os.kill(int(f.read().strip()), signal.SIGTERM)
+        os.remove(PID_FILE)
+        sys.exit(0)
+    except Exception:
+        try:
+            os.remove(PID_FILE)
+        except Exception:
+            pass
 
-  [ Media & Capture ]
-  Win + Shift + M       Start or toggle music playback
-  Win + Up              Play / Pause music
-  Win + Down            Cycle repeat mode
-  Win + Shift + Down    Toggle shuffle mode
-  Win + Left / Right    Previous / Next track
-  Win + W               Switch wallpaper folder
-  Print                 Region screenshot to clipboard
-  Shift + Print         Active monitor screenshot to clipboard
+with open(PID_FILE, "w") as f:
+    f.write(str(os.getpid()))
 
-  [ System ]
-  Win + L               Lock screen
-  Win + M               Exit Hyprland
-  Win + F1              Toggle this cheatsheet
+def cleanup(*_):
+    try:
+        if os.path.exists(PID_FILE):
+            os.remove(PID_FILE)
+    except Exception:
+        pass
+    Gtk.main_quit()
 
-  [01.01.2027 01:15] "с новыгмотдом" -> "юлять"
+signal.signal(signal.SIGTERM, cleanup)
+signal.signal(signal.SIGINT, cleanup)
 
-  Press any key to close...
-TXT
+SECTIONS = [
+    ("Windows & Apps", [
+        ("Win + Q", "Open terminal"),
+        ("Win + C", "Close active window"),
+        ("Win + B", "Open browser"),
+        ("Win + E", "Open file manager"),
+        ("Win + Shift + E", "Open terminal file manager"),
+        ("Win + V", "Clipboard history"),
+        ("Win + F", "Toggle fullscreen"),
+        ("Win + T", "Toggle floating mode"),
+        ("Win + P", "Toggle blur & opacity"),
+        ("Win + A", "Open radial app launcher"),
+        ("Win + LMB / RMB", "Drag / resize window"),
+        ("Ctrl + Shift + Esc", "Task manager"),
+    ]),
+    ("Workspaces & Monitors", [
+        ("Win + 1..0", "Switch synced workspace layer"),
+        ("Win + Shift + 1..0", "Move window to workspace layer"),
+        ("Win + Shift + A / D", "Move window to left / right monitor"),
+        ("Win + Ctrl + 1..0", "Focus app from dock by index"),
+    ]),
+    ("Media & Capture", [
+        ("Win + Shift + M", "Start or toggle music playback"),
+        ("Win + Up", "Play / Pause music"),
+        ("Win + Down", "Cycle repeat mode"),
+        ("Win + Shift + Down", "Toggle shuffle mode"),
+        ("Win + Left / Right", "Previous / Next track"),
+        ("Win + W", "Switch wallpaper folder"),
+        ("Print", "Region screenshot to clipboard"),
+        ("Shift + Print", "Active monitor screenshot to clipboard"),
+    ]),
+    ("System", [
+        ("Win + L", "Lock screen"),
+        ("Win + M", "Exit Hyprland"),
+        ("Win + F1", "Toggle this cheatsheet"),
+    ]),
+]
+
+class BindsPopup(Gtk.Window):
+    def __init__(self):
+        super().__init__()
+        GtkLayerShell.init_for_window(self)
+        GtkLayerShell.set_layer(self, GtkLayerShell.Layer.OVERLAY)
+        GtkLayerShell.set_keyboard_mode(self, GtkLayerShell.KeyboardMode.EXCLUSIVE)
+        GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.TOP, True)
+        GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.BOTTOM, True)
+        GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.LEFT, True)
+        GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.RIGHT, True)
+        GtkLayerShell.set_exclusive_zone(self, -1)
+        GtkLayerShell.set_namespace(self, "show-binds")
+
+        display = Gdk.Display.get_default()
+        try:
+            monitors = json.loads(subprocess.check_output(["hyprctl", "monitors", "-j"]).decode())
+            focused = next((m for m in monitors if m.get("focused")), None)
+            if focused:
+                fx = focused.get("x", 0)
+                for i in range(display.get_n_monitors()):
+                    gmon = display.get_monitor(i)
+                    if gmon.get_geometry().x == fx:
+                        GtkLayerShell.set_monitor(self, gmon)
+                        break
+        except Exception:
+            pass
+
+        self.set_app_paintable(True)
+        visual = self.get_screen().get_rgba_visual()
+        if visual:
+            self.set_visual(visual)
+
+        css = Gtk.CssProvider()
+        css.load_from_data(b"""
+        window { background: rgba(0, 0, 0, 0.01); }
+        .binds-box {
+            background: rgba(15, 15, 20, 0.96);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 12px;
+            padding: 18px 24px;
+        }
+        .header {
+            color: #ffffff;
+            font-family: "JetBrainsMono Nerd Font";
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+        .sec-title {
+            color: #a855f7;
+            font-family: "JetBrainsMono Nerd Font";
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 8px;
+            margin-bottom: 2px;
+        }
+        .key-lbl {
+            color: #e4e4e7;
+            font-family: "JetBrainsMono Nerd Font";
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .desc-lbl {
+            color: #a1a1aa;
+            font-family: "JetBrainsMono Nerd Font";
+            font-size: 12px;
+        }
+        .easter-lbl {
+            color: #52525b;
+            font-family: "JetBrainsMono Nerd Font";
+            font-size: 11px;
+            margin-top: 10px;
+        }
+        """)
+        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+        bg_event = Gtk.EventBox()
+        bg_event.set_visible_window(False)
+        bg_event.connect("button-press-event", lambda *_: cleanup())
+        self.add(bg_event)
+
+        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        outer.get_style_context().add_class("binds-box")
+
+        hdr = Gtk.Label(label="KEYBINDINGS")
+        hdr.set_xalign(0.0)
+        hdr.get_style_context().add_class("header")
+        outer.pack_start(hdr, False, False, 0)
+
+        for title, pairs in SECTIONS:
+            sec = Gtk.Label(label=f"[ {title} ]")
+            sec.set_xalign(0.0)
+            sec.get_style_context().add_class("sec-title")
+            outer.pack_start(sec, False, False, 0)
+
+            grid = Gtk.Grid()
+            grid.set_column_spacing(28)
+            grid.set_row_spacing(2)
+            for idx, (k, d) in enumerate(pairs):
+                kl = Gtk.Label(label=k)
+                kl.set_xalign(0.0)
+                kl.set_size_request(195, -1)
+                kl.get_style_context().add_class("key-lbl")
+                dl = Gtk.Label(label=d)
+                dl.set_xalign(0.0)
+                dl.get_style_context().add_class("desc-lbl")
+                grid.attach(kl, 0, idx, 1, 1)
+                grid.attach(dl, 1, idx, 1, 1)
+            outer.pack_start(grid, False, False, 0)
+
+        easter = Gtk.Label(label='[01.01.2027 01:15] "с новыгмотдом" -> "юлять"')
+        easter.set_xalign(0.0)
+        easter.get_style_context().add_class("easter-lbl")
+        outer.pack_start(easter, False, False, 0)
+
+        card_wrap = Gtk.EventBox()
+        card_wrap.set_halign(Gtk.Align.CENTER)
+        card_wrap.set_valign(Gtk.Align.CENTER)
+        card_wrap.add(outer)
+        card_wrap.connect("button-press-event", lambda *_: True)
+        bg_event.add(card_wrap)
+
+        self.connect("key-press-event", lambda _w, e: cleanup() if e.keyval == Gdk.KEY_Escape else False)
+        self.show_all()
+
+win = BindsPopup()
+Gtk.main()

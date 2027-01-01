@@ -2,22 +2,39 @@
 [ -f "$HOME/.config/user-paths.env" ] && source "$HOME/.config/user-paths.env"
 DIR="${MUSIC_DIR:-$HOME/Music}"
 SOCK="/tmp/mpv-music.sock"
+PIPE="/tmp/mpv-icon.pipe"
+
+push_icon() {
+    [ -p "$PIPE" ] && printf '%s\n' "$1" > "$PIPE" &
+}
 
 if [ -n "$1" ]; then
     pkill -x mpv 2>/dev/null
-    rm -f "$SOCK"
+    rm -f "$SOCK" /tmp/mpv-shuffle.state
     setsid -f mpv --no-video --loop-playlist=inf --input-ipc-server="$SOCK" "$1" >/dev/null 2>&1
+    push_icon ""
     sleep 0.15
-    systemctl --user kill -s RTMIN+8 waybar.service 2>/dev/null || pkill -RTMIN+8 waybar
+    systemctl --user kill -s RTMIN+8 waybar.service 2>/dev/null
     exit 0
 fi
 
-if pgrep -x mpv >/dev/null; then
+if [ -S "$SOCK" ]; then
+    res=$(printf '{"command":["cycle","pause"]}\n{"command":["get_property","pause"]}\n' | socat - "$SOCK" 2>/dev/null)
+    if echo "$res" | grep -q '"data":true'; then
+        push_icon ""
+    else
+        push_icon ""
+    fi
+elif pgrep -x mpv >/dev/null; then
+    st=$(playerctl -p mpv status 2>/dev/null)
     playerctl -p mpv play-pause
+    [ "$st" = "Playing" ] && push_icon "" || push_icon ""
 else
     [ -d "$DIR" ] || exit 0
     rm -f "$SOCK"
+    touch /tmp/mpv-shuffle.state
     setsid -f mpv --no-video --shuffle --loop-playlist=inf --input-ipc-server="$SOCK" "$DIR" >/dev/null 2>&1
+    push_icon ""
     sleep 0.15
-    systemctl --user kill -s RTMIN+8 waybar.service 2>/dev/null || pkill -RTMIN+8 waybar
+    systemctl --user kill -s RTMIN+8 waybar.service 2>/dev/null
 fi

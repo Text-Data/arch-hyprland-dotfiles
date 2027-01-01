@@ -1,0 +1,18 @@
+#!/bin/bash
+PIPE="/tmp/mpv-icon.pipe"
+SOCK="/tmp/mpv-music.sock"
+rm -f "$PIPE"
+mkfifo "$PIPE"
+
+if [ -S "$SOCK" ]; then
+    p=$(printf '{"command":["get_property","pause"]}\n' | socat - "$SOCK" 2>/dev/null | grep -o '"data":[^,}]*' | cut -d: -f2)
+    [ "$p" = "false" ] && echo "" || echo ""
+else
+    st=$(playerctl -p mpv status 2>/dev/null)
+    [ "$st" = "Playing" ] && echo "" || echo ""
+fi
+
+exec 3<> "$PIPE"
+while read -r line <&3; do
+    echo "$line"
+done

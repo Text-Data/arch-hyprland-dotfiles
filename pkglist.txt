@@ -19,7 +19,6 @@ ffmpegthumbnailer
 file-roller
 firefox
 flatpak
-fzf
 git
 github-cli
 gobject-introspection
