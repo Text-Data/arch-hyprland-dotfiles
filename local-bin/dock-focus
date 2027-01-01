@@ -1,0 +1,30 @@
+#!/bin/bash
+KEY="$1"
+[ "$KEY" = "0" ] && IDX=9 || IDX=$(( KEY - 1 ))
+ORDER_FILE="/tmp/waybar-dock-order.json"
+[ -f "$ORDER_FILE" ] || exit 0
+
+python3 - "$IDX" "$ORDER_FILE" << 'PY'
+import sys, json, subprocess
+
+idx = int(sys.argv[1])
+with open(sys.argv[2]) as f:
+    entries = json.load(f)
+
+if idx < 0 or idx >= len(entries):
+    sys.exit(0)
+
+addrs = entries[idx].get("addrs", [])
+if not addrs:
+    sys.exit(0)
+
+try:
+    active = json.loads(subprocess.check_output(["hyprctl", "activewindow", "-j"]).decode()).get("address", "")
+except Exception:
+    active = ""
+
+if active in addrs:
+    sys.exit(0)
+
+subprocess.run(["hyprctl", "dispatch", f"hl.dsp.focus({{ window = 'address:{addrs[0]}' }})"], stdout=subprocess.DEVNULL)
+PY

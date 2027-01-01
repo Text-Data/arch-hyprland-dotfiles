@@ -291,7 +291,7 @@ hl.bind("SHIFT + Print", hl.dsp.exec_cmd('grim -o "$(hyprctl activeworkspace -j 
 
 -- Автозапуск (без дублей при reload)
 hl.window_rule({ match = { title = "BindsHelp" }, float = true, size = "760 660", center = true })
-hl.bind("SUPER + F1", hl.dsp.exec_cmd("alacritty -T BindsHelp -e bash -c '$HOME/.local/bin/show-binds; read -n 1 -s'"))
+hl.bind("SUPER + F1", hl.dsp.exec_cmd("alacritty -T Keybinds -e bash -c '$HOME/.local/bin/show-binds; read -n 1 -s'"))
 hl.bind("SUPER + A", hl.dsp.exec_cmd("radiqctl toggle"))
 
 -- Нативный автозапуск при старте сессии (строго 1 раз, без дублей при reload)
@@ -322,3 +322,8 @@ hl.bind("SUPER + T", hl.dsp.window.float({ action = "toggle" }))
 hl.window_rule({ match = { title = "^Btop$" }, float = true, center = true, size = "1100 720" })
 hl.window_rule({ match = { class = "^org[.]pulseaudio[.]pavucontrol$" }, float = true, center = true, size = "820 560" })
 hl.window_rule({ match = { class = "^nm-connection-editor$" }, float = true, center = true, size = "720 520" })
+
+hl.window_rule({ match = { title = "^Keybinds$" }, float = true, center = true, size = "740 940" })
+for n = 0, 9 do
+    hl.bind("SUPER + CTRL + " .. n, hl.dsp.exec_cmd("$HOME/.local/bin/dock-focus " .. n))
+end

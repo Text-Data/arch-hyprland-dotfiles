@@ -2,7 +2,7 @@
 import os, socket, json, subprocess, math, gi
 gi.require_version('Gtk', '3.0')
 gi.require_version('GtkLayerShell', '0.1')
-from gi.repository import Gtk, Gdk, GtkLayerShell, GLib, Pango, PangoCairo
+from gi.repository import Gtk, Gdk, GdkPixbuf, GtkLayerShell, GLib, Pango, PangoCairo
 
 ICON_MAP = {
     "firefox": "firefox",
@@ -18,9 +18,9 @@ ICON_MAP = {
     "io.missioncenter.MissionCenter": "io.missioncenter.MissionCenter",
 }
 
-WATCH_EVENTS = ("openwindow>>", "closewindow>>", "windowtitle>>", "movewindow>>", "workspace>>", "fullscreen>>", "focusedmon>>")
+WATCH_EVENTS = ("openwindow>>", "closewindow>>", "activewindow>>", "windowtitle>>", "movewindow>>", "workspace>>", "fullscreen>>", "focusedmon>>")
 
-ITEM_W = 28
+ITEM_W = 30
 ITEM_H = 26
 PAD_X = 7
 PAD_Y = 4
@@ -172,22 +172,32 @@ class MonitorDock(Gtk.Window):
             self.draw_item(cr, drag_cls, cur_x, PAD_Y - 1.5, True, True)
 
     def draw_item(self, cr, cls, x, y, highlight, dragging):
+        is_active = (cls == self.manager.active_cls)
+
         if highlight or dragging:
-            self.rounded_rect(cr, x + 2, y + 1, ITEM_W - 4, ITEM_H - 2, 6)
+            self.rounded_rect(cr, x + 2, y + 1, ITEM_W - 4, ITEM_H - 3, 6)
             cr.set_source_rgba(1.0, 1.0, 1.0, 0.20 if dragging else 0.13)
             cr.fill()
 
-        pb = self.manager.get_pixbuf(cls)
-        ix = round(x + (ITEM_W - ICON_SIZE) / 2.0)
-        iy = round(y + (ITEM_H - ICON_SIZE) / 2.0)
-        if pb:
+        entry = self.manager.get_pixbuf_entry(cls)
+        if entry:
+            pb, off_x, off_y = entry
+            ix = round(x + (ITEM_W - pb.get_width()) / 2.0 + off_x)
+            iy = round(y + (ITEM_H - 2 - pb.get_height()) / 2.0 + off_y)
             Gdk.cairo_set_source_pixbuf(cr, pb, ix, iy)
             cr.paint()
+
+        if is_active:
+            dot_x = x + ITEM_W / 2.0
+            dot_y = y + ITEM_H - 1.5
+            cr.arc(dot_x, dot_y, 1.8, 0, 2 * math.pi)
+            cr.set_source_rgba(1.0, 1.0, 1.0, 0.95)
+            cr.fill()
 
         count = len(self.manager.groups.get(cls, []))
         if count > 1:
             bx = x + ITEM_W - 11
-            by = y + ITEM_H - 11
+            by = y + ITEM_H - 12
             self.rounded_rect(cr, bx, by, 10, 10, 5)
             cr.set_source_rgb(24 / 255.0, 24 / 255.0, 27 / 255.0)
             cr.fill_preserve()
@@ -207,12 +217,11 @@ class DockManager:
     def __init__(self):
         self.theme = Gtk.IconTheme.get_default()
         self.pixbuf_cache = {}
-        self.last_state = None
-        self.cycle_idx = {}
         self.custom_order = []
         self.groups = {}
         self.mon_labels = {}
         self.fullscreen_mons = set()
+        self.active_cls = ""
 
         self.anim_x = {}
         self.dragging_cls = None
@@ -237,6 +246,14 @@ class DockManager:
 
         self.refresh()
         self.setup_socket_watch()
+
+    def export_order(self):
+        try:
+            data = [{"cls": c, "addrs": [x[0] for x in self.groups.get(c, [])]} for c in self.custom_order]
+            with open("/tmp/waybar-dock-order.json", "w") as f:
+                json.dump(data, f)
+        except Exception:
+            pass
 
     def ensure_anim(self):
         if self.anim_timer is None:
@@ -290,6 +307,7 @@ class DockManager:
         if target_idx != cur_idx:
             self.custom_order.pop(cur_idx)
             self.custom_order.insert(target_idx, self.dragging_cls)
+            self.export_order()
             self.ensure_anim()
 
     def end_drag(self, root_x):
@@ -300,10 +318,8 @@ class DockManager:
         if not moved and cls:
             items = self.groups.get(cls, [])
             addrs = [x[0] for x in items]
-            if addrs:
-                idx = self.cycle_idx.get(cls, 0) % len(addrs)
-                self.cycle_idx[cls] = idx + 1
-                subprocess.Popen(["hyprctl", "dispatch", f"hl.dsp.focus({{ window = 'address:{addrs[idx]}' }})"], stdout=subprocess.DEVNULL)
+            if addrs and cls != self.active_cls:
+                subprocess.Popen(["hyprctl", "dispatch", f"hl.dsp.focus({{ window = 'address:{addrs[0]}' }})"], stdout=subprocess.DEVNULL)
 
     def setup_socket_watch(self):
         runtime = os.environ.get("XDG_RUNTIME_DIR", "")
@@ -331,15 +347,40 @@ class DockManager:
             pass
         return True
 
-    def get_pixbuf(self, cls):
+    def compute_optical_offset(self, pb):
+        if not pb or not pb.get_has_alpha():
+            return 0.0, 0.0
+        w, h = pb.get_width(), pb.get_height()
+        stride = pb.get_rowstride()
+        n_ch = pb.get_n_channels()
+        pixels = pb.get_pixels()
+        min_x, min_y, max_x, max_y = w, h, -1, -1
+        for py in range(h):
+            row = py * stride
+            for px in range(w):
+                alpha = pixels[row + px * n_ch + 3]
+                if alpha > 24:
+                    if px < min_x: min_x = px
+                    if px > max_x: max_x = px
+                    if py < min_y: min_y = py
+                    if py > max_y: max_y = py
+        if max_x < min_x or max_y < min_y:
+            return 0.0, 0.0
+        vis_cx = (min_x + max_x + 1) / 2.0
+        vis_cy = (min_y + max_y + 1) / 2.0
+        return (w / 2.0) - vis_cx, (h / 2.0) - vis_cy
+
+    def get_pixbuf_entry(self, cls):
         if cls in self.pixbuf_cache:
             return self.pixbuf_cache[cls]
         name = ICON_MAP.get(cls, cls.lower())
         for candidate in (name, cls, "application-x-executable"):
             try:
                 pb = self.theme.load_icon(candidate, ICON_SIZE, 0)
-                self.pixbuf_cache[cls] = pb
-                return pb
+                ox, oy = self.compute_optical_offset(pb)
+                entry = (pb, ox, oy)
+                self.pixbuf_cache[cls] = entry
+                return entry
             except Exception:
                 pass
         self.pixbuf_cache[cls] = None
@@ -350,9 +391,11 @@ class DockManager:
             clients = json.loads(subprocess.check_output(["hyprctl", "clients", "-j"]).decode())
             workspaces = json.loads(subprocess.check_output(["hyprctl", "workspaces", "-j"]).decode())
             monitors = json.loads(subprocess.check_output(["hyprctl", "monitors", "-j"]).decode())
+            active_win = json.loads(subprocess.check_output(["hyprctl", "activewindow", "-j"]).decode())
         except Exception:
             return True
 
+        self.active_cls = active_win.get("class") or active_win.get("initialClass") or ""
         sorted_mons = sorted(monitors, key=lambda m: m.get("x", 0))
         pos_names = ["Left", "Center", "Right"] if len(sorted_mons) == 3 else [m.get("name", f"Mon {i}") for i, m in enumerate(sorted_mons)]
         self.mon_labels = {m.get("id"): pos_names[i] for i, m in enumerate(sorted_mons)}
@@ -376,6 +419,7 @@ class DockManager:
             if k not in new_groups:
                 del self.anim_x[k]
         self.groups = new_groups
+        self.export_order()
         self.ensure_anim()
         for dock in self.docks:
             if not self.custom_order or dock.mon_name in self.fullscreen_mons:

@@ -40,6 +40,7 @@ Minimal dark multi-monitor setup on Arch Linux following the **K.I.S.S.** princi
 - `SUPER + 1..0` — Switch synced workspace layer across all monitors
 - `SUPER + SHIFT + 1..0` — Move active window to workspace layer
 - `SUPER + SHIFT + A / D` — Move active window to left / right monitor
+- `SUPER + CTRL + 1..0` — Focus app from dock by index
 - `SUPER + LMB / RMB` — Drag / resize window
 - `Print` — Freeze screen and screenshot selected region to clipboard
 - `Shift + Print` — Screenshot active monitor to clipboard
@@ -49,7 +50,7 @@ Minimal dark multi-monitor setup on Arch Linux following the **K.I.S.S.** princi
 - `SUPER + SHIFT + M` — Start or toggle playback of music library
 - `SUPER + Up` — Play / Pause
 - `SUPER + Down` — Cycle repeat mode (Playlist / Single Track / Off)
-- `SUPER + Ctrl + Down` — Toggle random order (On / Off)
+- `SUPER + Shift + Down` — Toggle random order (On / Off)
 - `SUPER + Left` — Previous track
 - `SUPER + Right` — Next track
 
