@@ -46,7 +46,6 @@ ly
 mako
 mangohud
 mesa
-mission-center
 mpv
 mpv-mpris
 nemo

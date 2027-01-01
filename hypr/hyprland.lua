@@ -285,7 +285,7 @@ dofile(os.getenv("HOME") .. "/.config/hypr/opacity.lua")
 -- Горячие клавиши
 hl.bind("SUPER + L", hl.dsp.exec_cmd("hyprlock"))
 hl.bind("SUPER + W", hl.dsp.exec_cmd("$HOME/.local/bin/wall-toggle"))
-hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("missioncenter"))
+hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("alacritty -T Btop -e btop"))
 hl.bind("Print", hl.dsp.exec_cmd("$HOME/.local/bin/screenshot-region"))
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd('grim -o "$(hyprctl activeworkspace -j | jq -r .monitor)" - | wl-copy'))
 

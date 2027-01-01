@@ -43,7 +43,7 @@ Minimal dark multi-monitor setup on Arch Linux following the **K.I.S.S.** princi
 - `SUPER + LMB / RMB` — Drag / resize window
 - `Print` — Freeze screen and screenshot selected region to clipboard
 - `Shift + Print` — Screenshot active monitor to clipboard
-- `Ctrl + Shift + Esc` — Task manager (Mission Center)
+- `Ctrl + Shift + Esc` — Task manager (btop)
 
 ### Background Music (`mpv`)
 - `SUPER + SHIFT + M` — Start or toggle playback of music library
