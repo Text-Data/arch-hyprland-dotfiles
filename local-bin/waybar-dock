@@ -15,7 +15,6 @@ ICON_MAP = {
     "io.github.elyprismlauncher.ElyPrismLauncher": "prismlauncher",
     "org.vinegarhq.Sober": "org.vinegarhq.Sober",
     "nemo": "nemo",
-    "io.missioncenter.MissionCenter": "io.missioncenter.MissionCenter",
 }
 
 WATCH_EVENTS = ("openwindow>>", "closewindow>>", "activewindow>>", "windowtitle>>", "movewindow>>", "workspace>>", "fullscreen>>", "focusedmon>>")

@@ -28,7 +28,6 @@ grub-theme-vimix
 gvfs
 hyprland
 hyprlock
-hyprpicker
 intel-ucode
 jq
 jre21-openjdk

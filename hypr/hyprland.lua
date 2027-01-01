@@ -10,10 +10,10 @@ hl.env("PATH", os.getenv("HOME") .. "/.local/bin:" .. os.getenv("PATH"))
 hl.monitor({ output = "DP-2",     mode = "1920x1080@180", position = "0x0",    scale = 1, bitdepth = 8 })
 hl.monitor({ output = "HDMI-A-2", mode = "1920x1080@75",  position = "1920x0", scale = 1 })
 hl.monitor({ output = "DVI-D-1",  mode = "1920x1080@75",  position = "3840x0", scale = 1 })
+hl.monitor({ output = "",         mode = "preferred",     position = "auto",   scale = 1 })
 
 -- Set programs that you use
 local terminal    = "alacritty"
-local menu        = "hyprlauncher"
 
 -------------------
 
@@ -315,8 +315,6 @@ hl.config({ cursor = { no_warps = true } })
 hl.bind("SUPER + SHIFT + E", hl.dsp.exec_cmd("alacritty -e yazi"))
 hl.bind("SUPER + SHIFT + A", hl.dsp.exec_cmd("win-move-mon left"))
 hl.bind("SUPER + SHIFT + D", hl.dsp.exec_cmd("win-move-mon right"))
-for n = 1, 9 do
-end
 hl.bind("SUPER + E", hl.dsp.exec_cmd("nemo"))
 hl.bind("SUPER + T", hl.dsp.window.float({ action = "toggle" }))
 

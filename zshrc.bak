@@ -65,7 +65,7 @@ _clean_failed_history() {
 add-zsh-hook preexec _record_last_cmd
 add-zsh-hook precmd _clean_failed_history
 
-alias BACKUP='REPO="/mnt/Storage/ArchBackup/2026-12-31_01-04"; cp -r ~/.config/hypr ~/.config/waybar ~/.config/radiq ~/.config/alacritty ~/.config/rofi "$REPO/" && cp -r ~/.local/bin/* "$REPO/local-bin/" && cp ~/.zshrc "$REPO/zshrc.bak" && pacman -Qqe > "$REPO/pkglist.txt" && grep -rlI "$HOME" "$REPO" --exclude-dir=".git" | xargs -r sed -i "s|$HOME|\$HOME|g" && git -C "$REPO" add . && git -C "$REPO" commit -m "Sync configs" && git -C "$REPO" push && echo "Синхронизировано с GitHub!"'
+alias BACKUP='REPO="/mnt/Storage/ArchBackup/2026-12-31_01-04"; cp -r ~/.config/hypr ~/.config/waybar ~/.config/radiq ~/.config/alacritty ~/.config/yazi "$REPO/" && cp ~/.config/systemd/user/*.service ~/.config/systemd/user/*.timer "$REPO/systemd-user/" 2>/dev/null || true; rm -rf "$REPO/local-bin" && mkdir -p "$REPO/local-bin" && cp -r ~/.local/bin/* "$REPO/local-bin/" && cp ~/.zshrc "$REPO/zshrc.bak" && pacman -Qqe | grep -Ev "^(cmatrix|nyancat|sl|hollywood|asciiquarium|cbonsai|pipes\.sh|tty-clock|lolcat|figlet|pineconemc-bin|osu-lazer-bin|steam|gamemode|lib32-gamemode)$" > "$REPO/pkglist.txt" && grep -rlI "$HOME" "$REPO" --exclude-dir=".git" | xargs -r sed -i "s|$HOME|\$HOME|g" && git -C "$REPO" add -A && git -C "$REPO" commit -m "Sync configs" && git -C "$REPO" push && echo "Синхронизировано с GitHub!"'
 
 function y() {
 	local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd

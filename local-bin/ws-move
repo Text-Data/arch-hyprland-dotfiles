@@ -6,16 +6,9 @@ ADDR=$(echo "$WIN" | jq -r '.address // empty')
 
 CUR_WS=$(echo "$WIN" | jq -r '.workspace.id // 1')
 MON_ID=$(echo "$WIN" | jq -r '.monitor // 0')
-MON_NAME=$(hyprctl monitors -j | jq -r ".[] | select(.id == $MON_ID) | .name")
+IDX=$(hyprctl monitors -j | jq -r "sort_by(.x) | map(.id) | index($MON_ID) // 0")
 
-case "$MON_NAME" in
-    DP-2)     OFFSET=0  ;;
-    HDMI-A-2) OFFSET=10 ;;
-    DVI-D-1)  OFFSET=20 ;;
-    *)        OFFSET=0  ;;
-esac
-
-TARGET_WS=$((OFFSET + N))
+TARGET_WS=$((IDX * 10 + N))
 [ "$CUR_WS" = "$TARGET_WS" ] && exit 0
 
 hyprctl --batch "dispatch hl.dsp.window.move({ workspace = '$TARGET_WS', address = '$ADDR' }) ; dispatch hl.dsp.focus({ workspace = '$CUR_WS' })"
