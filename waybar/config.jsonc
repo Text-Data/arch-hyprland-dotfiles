@@ -149,11 +149,13 @@
   "custom/music": {
     "format": "{}",
     "exec": "music-ctl watch",
-    "return-type": "json",
     "tooltip": false,
     "on-click": "music-ctl toggle",
     "on-click-right": "music-ctl stop",
     "on-scroll-up": "music-ctl next",
-    "on-scroll-down": "music-ctl prev"
+    "on-scroll-down": "music-ctl prev",
+    "exec-if": "pgrep -x mpv >/dev/null",
+    "interval": 1,
+    "signal": 8
   }
 }

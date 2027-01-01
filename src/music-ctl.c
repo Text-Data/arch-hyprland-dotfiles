@@ -166,76 +166,44 @@ static void extract_title(const char *json, char *title_out, size_t out_sz) {
     if (ri > 0) escape_json_utf8(raw, title_out, out_sz, 28);
 }
 
-static void watch_loop(void) {
-    char last_out[1024] = "";
-    printf("{\"text\":\"\",\"class\":\"empty\"}\n");
-    fflush(stdout);
-    strcpy(last_out, "{\"text\":\"\",\"class\":\"empty\"}");
-
-    while (1) {
-        int fd = connect_ipc(0);
-        if (fd >= 0) {
-            const char *sub = "{\"command\":[\"observe_property\",1,\"pause\"]}\n"
-                              "{\"command\":[\"observe_property\",2,\"media-title\"]}\n";
-            if (write(fd, sub, strlen(sub)) < 0) { close(fd); usleep(200000); continue; }
-            trigger_waybar();
-
-            FILE *fp = fdopen(fd, "r");
-            if (!fp) { close(fd); usleep(200000); continue; }
-
-            int paused = 0;
-            char title[256] = "Music";
-            char line[2048];
-            char out[1024];
-
-            while (fgets(line, sizeof(line), fp)) {
-                if (strstr(line, "\"id\":1")) {
-                    if (strstr(line, "\"data\":true")) paused = 1;
-                    else if (strstr(line, "\"data\":false")) paused = 0;
-                } else if (strstr(line, "\"id\":2")) {
-                    extract_title(line, title, sizeof(title));
-                }
-                const char *icon = paused ? "\uF04C" : "\uF04B";
-                snprintf(out, sizeof(out), "{\"text\":\"%s %s\",\"class\":\"active\"}", icon, title);
-                if (strcmp(out, last_out) != 0) {
-                    printf("%s\n", out);
-                    fflush(stdout);
-                    strcpy(last_out, out);
-                }
-            }
-            fclose(fp);
-            if (strcmp(last_out, "{\"text\":\"\",\"class\":\"empty\"}") != 0) {
-                printf("{\"text\":\"\",\"class\":\"empty\"}\n");
-                fflush(stdout);
-                strcpy(last_out, "{\"text\":\"\",\"class\":\"empty\"}");
-            }
-            trigger_waybar();
-        }
-        usleep(200000);
+static void print_status_once(void) {
+    char r_pause[256] = {0};
+    char r_title[512] = {0};
+    if (!send_ipc("{\"command\":[\"get_property\",\"pause\"]}", r_pause, sizeof(r_pause))) {
+        return;
     }
+    send_ipc("{\"command\":[\"get_property\",\"media-title\"]}", r_title, sizeof(r_title));
+    int paused = (strstr(r_pause, "\"data\":true") != NULL);
+    char title[256] = "Music";
+    extract_title(r_title, title, sizeof(title));
+    printf("%s %s\n", paused ? "" : "", title);
 }
 
 int main(int argc, char **argv) {
     signal(SIGCHLD, SIG_IGN);
+    signal(SIGPIPE, SIG_IGN);
     const char *cmd = (argc > 1) ? argv[1] : "toggle";
 
     if (strcmp(cmd, "watch") == 0) {
-        watch_loop();
+        print_status_once();
     } else if (strcmp(cmd, "play") == 0 && argc > 2) {
         spawn_mpv(argv[2], 0);
     } else if (strcmp(cmd, "toggle") == 0) {
-        if (!send_ipc("{\"command\":[\"cycle\",\"pause\"]}", NULL, 0)) {
+        char r_tmp[128];
+        if (send_ipc("{\"command\":[\"cycle\",\"pause\"]}", r_tmp, sizeof(r_tmp))) { trigger_waybar(); } else {
             char dir[512];
             get_music_dir(dir, sizeof(dir));
             struct stat st;
             if (stat(dir, &st) == 0 && S_ISDIR(st.st_mode)) spawn_mpv(dir, 1);
         }
     } else if (strcmp(cmd, "next") == 0) {
+        char r_tmp[128];
         send_ipc("{\"command\":[\"playlist-next\",\"weak\"]}", NULL, 0);
-        send_ipc("{\"command\":[\"set_property\",\"pause\",false]}", NULL, 0);
+        send_ipc("{\"command\":[\"set_property\",\"pause\",false]}", r_tmp, sizeof(r_tmp)); trigger_waybar();
     } else if (strcmp(cmd, "prev") == 0) {
+        char r_tmp[128];
         send_ipc("{\"command\":[\"playlist-prev\",\"weak\"]}", NULL, 0);
-        send_ipc("{\"command\":[\"set_property\",\"pause\",false]}", NULL, 0);
+        send_ipc("{\"command\":[\"set_property\",\"pause\",false]}", r_tmp, sizeof(r_tmp)); trigger_waybar();
     } else if (strcmp(cmd, "seek-fwd") == 0) {
         send_ipc("{\"command\":[\"seek\",10]}", NULL, 0);
     } else if (strcmp(cmd, "seek-back") == 0) {

@@ -78,3 +78,9 @@ window#waybar {
 #pulseaudio.muted {
   color: #ef4444;
 }
+
+#custom-music.empty {
+  padding: 0;
+  margin: 0;
+  border: none;
+}
