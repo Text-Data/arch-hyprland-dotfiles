@@ -238,8 +238,8 @@ hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-")
 
 -- Requires playerctl
 hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })
-hl.bind("XF86AudioPause", hl.dsp.exec_cmd("music-play"), { locked = true })
-hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("music-play"), { locked = true })
+hl.bind("XF86AudioPause", hl.dsp.exec_cmd("music-ctl toggle"), { locked = true })
+hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("music-ctl toggle"), { locked = true })
 hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
 
 --------------------------------
@@ -303,9 +303,9 @@ hl.bind("SUPER + A", hl.dsp.exec_cmd("radiqctl toggle"))
 
 -- Стандартная инициализация сессии systemd --user
 hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP && systemctl --user start graphical-session.target")
-hl.bind("SUPER + SHIFT + M", hl.dsp.exec_cmd("music-play"))
+hl.bind("SUPER + SHIFT + M", hl.dsp.exec_cmd("music-ctl toggle"))
 
-hl.bind("SUPER + up",          hl.dsp.exec_cmd("music-play"))
+hl.bind("SUPER + up",          hl.dsp.exec_cmd("music-ctl toggle"))
 hl.bind("SUPER + down",        hl.dsp.exec_cmd("music-ctl loop"))
 hl.bind("SUPER + SHIFT + down", hl.dsp.exec_cmd("music-ctl shuffle"))
 hl.bind("SUPER + left",        hl.dsp.exec_cmd("music-ctl prev"))

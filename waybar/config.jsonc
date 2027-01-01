@@ -57,23 +57,6 @@
     "tooltip": false,
     "on-click": "waybar-cal"
   },
-  "mpris": {
-    "player": "mpv",
-    "format": "{status_icon} {title}",
-    "format-paused": "{status_icon} {title}",
-    "status-icons": {
-      "playing": "",
-      "paused": ""
-    },
-    "max-length": 28,
-    "tooltip": true,
-    "on-click": "playerctl -p mpv play-pause",
-    "on-click-right": "pkill -x mpv; rm -f /tmp/mpv-music.sock; pkill -RTMIN+8 waybar",
-    "on-scroll-up": "music-ctl next",
-    "on-scroll-down": "music-ctl prev",
-    "tooltip-format": "{title}  [{position}/{length}]",
-    "interval": 1
-  },
   "hyprland/workspaces": {
     "format": "{icon}",
     "format-icons": {
@@ -119,7 +102,7 @@
     "orientation": "horizontal",
     "modules": [
       "custom/music-prev",
-      "mpris",
+      "custom/music",
       "custom/music-next",
       "custom/music-loop",
       "custom/music-shuffle"
@@ -162,5 +145,15 @@
     "on-click": "music-ctl shuffle",
     "signal": 8,
     "interval": 1
+  },
+  "custom/music": {
+    "format": "{}",
+    "exec": "music-ctl watch",
+    "return-type": "json",
+    "tooltip": false,
+    "on-click": "music-ctl toggle",
+    "on-click-right": "music-ctl stop",
+    "on-scroll-up": "music-ctl next",
+    "on-scroll-down": "music-ctl prev"
   }
 }

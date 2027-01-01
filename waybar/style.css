@@ -37,7 +37,7 @@ window#waybar {
   padding: 0;
 }
 
-#custom-music-prev, #mpris, #custom-music-next, #custom-music-loop, #custom-music-shuffle {
+#custom-music-prev, #custom-music, #custom-music-next, #custom-music-loop, #custom-music-shuffle {
   background: rgba(15, 15, 20, 0.92);
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
@@ -51,7 +51,7 @@ window#waybar {
   padding-right: 6px;
 }
 
-#mpris {
+#custom-music {
   padding: 0 8px;
 }
 
