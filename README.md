@@ -27,9 +27,10 @@ Minimal dark multi-monitor setup on Arch Linux following the **K.I.S.S.** princi
 - `SUPER + Q` — Open terminal (Alacritty)
 - `SUPER + C` — Close active window
 - `SUPER + B` — Open browser (Firefox)
-- `SUPER + E` — Open file manager
+- `SUPER + E` — Open file manager (Nemo)
+- `SUPER + SHIFT + E` — Open terminal file manager (Yazi)
 - `SUPER + F` — Toggle fullscreen
-- `SUPER + V` — Toggle floating mode
+- `SUPER + T` — Toggle floating mode
 - `SUPER + P` — Toggle blur & opacity
 - `SUPER + A` — Open radial launcher (Radiq)
 - `SUPER + W` — Switch wallpaper folder
@@ -38,8 +39,9 @@ Minimal dark multi-monitor setup on Arch Linux following the **K.I.S.S.** princi
 - `SUPER + F1` — Open keybindings cheatsheet
 - `SUPER + 1..0` — Switch synced workspace layer across all monitors
 - `SUPER + SHIFT + 1..0` — Move active window to workspace layer
+- `SUPER + SHIFT + A / D` — Move active window to left / right monitor
 - `SUPER + LMB / RMB` — Drag / resize window
-- `Print` — Screenshot selected region to clipboard
+- `Print` — Freeze screen and screenshot selected region to clipboard
 - `Shift + Print` — Screenshot active monitor to clipboard
 - `Ctrl + Shift + Esc` — Task manager (Mission Center)
 
