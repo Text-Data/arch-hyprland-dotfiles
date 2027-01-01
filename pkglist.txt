@@ -53,12 +53,14 @@ nemo-fileroller
 neovim
 networkmanager
 ninja
+nm-connection-editor
 ntfs-3g
 obs-studio
 openssh
 os-prober
 pacman-contrib
 papirus-icon-theme
+pavucontrol
 pipewire
 pipewire-alsa
 pipewire-pulse

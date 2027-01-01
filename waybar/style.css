@@ -1,66 +1,80 @@
 * {
-    font-family: "JetBrainsMono Nerd Font";
-    font-size: 13px;
-    font-weight: bold;
-    border: none;
-    min-height: 0;
+  font-family: "JetBrainsMono Nerd Font";
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 0;
 }
 
 window#waybar {
-    background: transparent;
+  background: transparent;
+  color: #e4e4e7;
 }
 
-tooltip {
-    background-color: rgba(15, 15, 20, 0.96);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 10px;
+#clock, #right-pill {
+  background: rgba(15, 15, 20, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 0 12px;
 }
 
-tooltip label {
-    color: #d4d4d8;
-    padding: 6px;
-}
-
-#workspaces, #clock, #right-pill, #music-pill {
-    background-color: rgba(15, 15, 20, 0.92);
-    color: #d4d4d8;
-    padding: 4px 12px;
-    border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-#tray, #language, #pulseaudio, #network {
-    background: transparent;
-    border: none;
-    padding: 0 8px;
-}
-
-#language, #pulseaudio, #network {
-    border-left: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-#mpris, #custom-music-prev, #custom-music-next, #custom-music-loop, #custom-music-shuffle {
-    background: transparent;
-    color: #d4d4d8;
-    border: none;
-    padding: 0 7px;
-}
-
-#mpris, #custom-music-next, #custom-music-loop, #custom-music-shuffle {
-    border-left: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-#custom-music-prev:hover, #custom-music-next:hover, #custom-music-loop:hover, #custom-music-shuffle:hover, #mpris:hover {
-    color: #ffffff;
-}
-
-#network.disconnected {
-    color: #ef4444;
+#workspaces {
+  background: rgba(15, 15, 20, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 0 6px;
 }
 
 #workspaces button {
-    background: transparent;
-    color: #d4d4d8;
-    padding: 0 4px;
-    border: none;
+  background: transparent;
+  color: #e4e4e7;
+  padding: 0 3px;
+  border: none;
+}
+
+#music-pill {
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+#custom-music-prev, #mpris, #custom-music-next, #custom-music-loop, #custom-music-shuffle {
+  background: rgba(15, 15, 20, 0.92);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+#custom-music-prev {
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+  padding-left: 11px;
+  padding-right: 6px;
+}
+
+#mpris {
+  padding: 0 8px;
+}
+
+#custom-music-next, #custom-music-loop {
+  padding: 0 6px;
+}
+
+#custom-music-shuffle {
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  border-top-right-radius: 10px;
+  border-bottom-right-radius: 10px;
+  padding-left: 6px;
+  padding-right: 11px;
+}
+
+#tray {
+  margin-right: 10px;
+}
+
+#language, #pulseaudio, #network {
+  padding: 0 8px;
+}
+
+#pulseaudio.muted {
+  color: #ef4444;
 }

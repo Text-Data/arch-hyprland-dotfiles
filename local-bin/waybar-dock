@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-import os, socket, json, subprocess, gi
+import os, socket, json, subprocess, math, gi
 gi.require_version('Gtk', '3.0')
 gi.require_version('GtkLayerShell', '0.1')
-from gi.repository import Gtk, Gdk, GtkLayerShell, GLib
+from gi.repository import Gtk, Gdk, GtkLayerShell, GLib, Pango, PangoCairo
 
 ICON_MAP = {
     "firefox": "firefox",
@@ -19,6 +19,12 @@ ICON_MAP = {
 }
 
 WATCH_EVENTS = ("openwindow>>", "closewindow>>", "windowtitle>>", "movewindow>>", "workspace>>", "fullscreen>>", "focusedmon>>")
+
+ITEM_W = 28
+ITEM_H = 26
+PAD_X = 7
+PAD_Y = 4
+ICON_SIZE = 18
 
 class MonitorDock(Gtk.Window):
     def __init__(self, monitor, mon_name, manager):
@@ -40,92 +46,182 @@ class MonitorDock(Gtk.Window):
         if visual:
             self.set_visual(visual)
 
-        self.box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=2)
-        self.box.get_style_context().add_class("pill")
-        self.add(self.box)
+        self.area = Gtk.DrawingArea()
+        self.area.add_events(
+            Gdk.EventMask.BUTTON_PRESS_MASK |
+            Gdk.EventMask.BUTTON_RELEASE_MASK |
+            Gdk.EventMask.POINTER_MOTION_MASK |
+            Gdk.EventMask.LEAVE_NOTIFY_MASK
+        )
+        self.area.set_has_tooltip(True)
+        self.area.connect("draw", self.on_draw)
+        self.area.connect("button-press-event", self.on_press)
+        self.area.connect("motion-notify-event", self.on_motion)
+        self.area.connect("button-release-event", self.on_release)
+        self.area.connect("leave-notify-event", self.on_leave)
+        self.area.connect("query-tooltip", self.on_tooltip)
+        self.add(self.area)
 
-    def render(self, ordered_groups, fullscreen_mons, mon_labels):
-        if not ordered_groups or self.mon_name in fullscreen_mons:
+        self.hover_idx = -1
+
+    def update_size(self, count):
+        if count <= 0:
             self.hide()
             return
-
-        for child in self.box.get_children():
-            self.box.remove(child)
-
-        for cls, items in ordered_groups:
-            addrs = [x[0] for x in items]
-            locs = []
-            for _, mid, ws_id in items:
-                m_lbl = mon_labels.get(mid, f"Mon {mid}")
-                l_lbl = "0" if (ws_id % 10 == 0) else str((ws_id - 1) % 10 + 1)
-                locs.append(f"{m_lbl} · Layer {l_lbl}")
-
-            header = f"{cls} ({len(addrs)})" if len(addrs) > 1 else cls
-            tooltip = header + "\n" + "\n".join(f"• {loc}" for loc in locs)
-
-            btn = Gtk.Button()
-            btn.set_tooltip_text(tooltip)
-            btn.connect("clicked", self.manager.on_app_click, cls, addrs)
-            btn.connect("button-press-event", self.manager.on_app_press, cls, addrs)
-            btn.connect("button-release-event", self.manager.on_app_release, cls)
-
-            overlay = Gtk.Overlay()
-            pb = self.manager.get_pixbuf(cls)
-            img = Gtk.Image.new_from_pixbuf(pb) if pb else Gtk.Image.new_from_icon_name("application-x-executable", Gtk.IconSize.MENU)
-            overlay.add(img)
-
-            if len(addrs) > 1:
-                lbl = Gtk.Label(label=str(len(addrs)))
-                lbl.get_style_context().add_class("badge")
-                lbl.set_halign(Gtk.Align.END)
-                lbl.set_valign(Gtk.Align.END)
-                overlay.add_overlay(lbl)
-
-            btn.add(overlay)
-            self.box.pack_start(btn, False, False, 0)
-
+        w = PAD_X * 2 + count * ITEM_W
+        h = PAD_Y * 2 + ITEM_H
+        self.set_size_request(w, h)
+        self.area.set_size_request(w, h)
+        self.resize(w, h)
         self.show_all()
+
+    def idx_at_x(self, x):
+        n = len(self.manager.custom_order)
+        if n == 0:
+            return -1
+        idx = int((x - PAD_X) // ITEM_W)
+        if 0 <= idx < n:
+            return idx
+        return -1
+
+    def on_leave(self, widget, event):
+        if self.hover_idx != -1:
+            self.hover_idx = -1
+            self.area.queue_draw()
+
+    def on_tooltip(self, widget, x, y, keyboard_mode, tooltip):
+        if self.manager.dragging_cls is not None:
+            return False
+        idx = self.idx_at_x(x)
+        if idx < 0 or idx >= len(self.manager.custom_order):
+            return False
+        cls = self.manager.custom_order[idx]
+        items = self.manager.groups.get(cls, [])
+        if not items:
+            return False
+        locs = []
+        for _, mid, ws_id in items:
+            m_lbl = self.manager.mon_labels.get(mid, f"Mon {mid}")
+            l_lbl = "0" if (ws_id % 10 == 0) else str((ws_id - 1) % 10 + 1)
+            locs.append(f"{m_lbl} · Layer {l_lbl}")
+        header = f"{cls} ({len(items)})" if len(items) > 1 else cls
+        tooltip.set_text(header + "\n" + "\n".join(f"• {loc}" for loc in locs))
+        return True
+
+    def on_press(self, widget, event):
+        idx = self.idx_at_x(event.x)
+        if idx < 0 or idx >= len(self.manager.custom_order):
+            return
+        cls = self.manager.custom_order[idx]
+        items = self.manager.groups.get(cls, [])
+        addrs = [x[0] for x in items]
+
+        if event.button == 1:
+            self.manager.start_drag(cls, event.x, event.x_root)
+        elif event.button == 2 and addrs:
+            subprocess.Popen(["hyprctl", "dispatch", f"hl.dsp.window.close({{ window = 'address:{addrs[-1]}' }})"], stdout=subprocess.DEVNULL)
+
+    def on_motion(self, widget, event):
+        if self.manager.dragging_cls is not None:
+            self.manager.update_drag(event.x, event.x_root)
+        else:
+            idx = self.idx_at_x(event.x)
+            if idx != self.hover_idx:
+                self.hover_idx = idx
+                self.area.queue_draw()
+
+    def on_release(self, widget, event):
+        if event.button == 1 and self.manager.dragging_cls is not None:
+            self.manager.end_drag(event.x_root)
+
+    def rounded_rect(self, cr, x, y, w, h, r):
+        cr.new_sub_path()
+        cr.arc(x + w - r, y + r, r, -math.pi / 2, 0)
+        cr.arc(x + w - r, y + h - r, r, 0, math.pi / 2)
+        cr.arc(x + r, y + h - r, r, math.pi / 2, math.pi)
+        cr.arc(x + r, y + r, r, math.pi, 3 * math.pi / 2)
+        cr.close_path()
+
+    def on_draw(self, widget, cr):
+        order = self.manager.custom_order
+        n = len(order)
+        if n == 0:
+            return
+
+        w = PAD_X * 2 + n * ITEM_W
+        h = PAD_Y * 2 + ITEM_H
+
+        self.rounded_rect(cr, 0.5, 0.5, w - 1, h - 1, 10)
+        cr.set_source_rgba(15 / 255.0, 15 / 255.0, 20 / 255.0, 0.92)
+        cr.fill_preserve()
+        cr.set_source_rgba(1.0, 1.0, 1.0, 0.12)
+        cr.set_line_width(1.0)
+        cr.stroke()
+
+        drag_cls = self.manager.dragging_cls
+
+        for i, cls in enumerate(order):
+            if cls == drag_cls:
+                continue
+            cur_x = self.manager.anim_x.get(cls, PAD_X + i * ITEM_W)
+            is_hover = (i == self.hover_idx and drag_cls is None)
+            self.draw_item(cr, cls, cur_x, PAD_Y, is_hover, False)
+
+        if drag_cls and drag_cls in order:
+            cur_x = self.manager.anim_x.get(drag_cls, PAD_X)
+            self.draw_item(cr, drag_cls, cur_x, PAD_Y - 1.5, True, True)
+
+    def draw_item(self, cr, cls, x, y, highlight, dragging):
+        if highlight or dragging:
+            self.rounded_rect(cr, x + 2, y + 1, ITEM_W - 4, ITEM_H - 2, 6)
+            cr.set_source_rgba(1.0, 1.0, 1.0, 0.20 if dragging else 0.13)
+            cr.fill()
+
+        pb = self.manager.get_pixbuf(cls)
+        ix = round(x + (ITEM_W - ICON_SIZE) / 2.0)
+        iy = round(y + (ITEM_H - ICON_SIZE) / 2.0)
+        if pb:
+            Gdk.cairo_set_source_pixbuf(cr, pb, ix, iy)
+            cr.paint()
+
+        count = len(self.manager.groups.get(cls, []))
+        if count > 1:
+            bx = x + ITEM_W - 11
+            by = y + ITEM_H - 11
+            self.rounded_rect(cr, bx, by, 10, 10, 5)
+            cr.set_source_rgb(24 / 255.0, 24 / 255.0, 27 / 255.0)
+            cr.fill_preserve()
+            cr.set_source_rgb(113 / 255.0, 113 / 255.0, 122 / 255.0)
+            cr.set_line_width(1.0)
+            cr.stroke()
+
+            layout = PangoCairo.create_layout(cr)
+            layout.set_font_description(Pango.FontDescription("JetBrainsMono Nerd Font Bold 7"))
+            layout.set_text(str(count), -1)
+            tw, th = layout.get_pixel_size()
+            cr.set_source_rgb(1.0, 1.0, 1.0)
+            cr.move_to(bx + (10 - tw) / 2.0, by + (10 - th) / 2.0)
+            PangoCairo.show_layout(cr, layout)
 
 class DockManager:
     def __init__(self):
-        css = Gtk.CssProvider()
-        css.load_from_data(b"""
-        window { background: transparent; }
-        .pill {
-            background: rgba(15, 15, 20, 0.92);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 10px;
-            padding: 2px 6px;
-        }
-        button {
-            background: transparent;
-            border: none;
-            border-radius: 6px;
-            padding: 2px 4px;
-            margin: 0 1px;
-        }
-        button:hover { background: rgba(255, 255, 255, 0.14); }
-        .badge {
-            background: #18181b;
-            color: #ffffff;
-            border: 1px solid #71717a;
-            border-radius: 999px;
-            font-family: "JetBrainsMono Nerd Font";
-            font-size: 9px;
-            font-weight: bold;
-            padding: 0 3px;
-        }
-        """)
-        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
-
         self.theme = Gtk.IconTheme.get_default()
+        self.pixbuf_cache = {}
         self.last_state = None
         self.cycle_idx = {}
         self.custom_order = []
-        self.drag_src = None
-        self.drag_start_x = 0
-        self.docks = []
+        self.groups = {}
+        self.mon_labels = {}
+        self.fullscreen_mons = set()
 
+        self.anim_x = {}
+        self.dragging_cls = None
+        self.drag_offset_x = 0.0
+        self.drag_start_root_x = 0.0
+        self.drag_moved = False
+        self.anim_timer = None
+
+        self.docks = []
         hypr_mons = {}
         try:
             for m in json.loads(subprocess.check_output(["hyprctl", "monitors", "-j"]).decode()):
@@ -142,26 +238,72 @@ class DockManager:
         self.refresh()
         self.setup_socket_watch()
 
-    def on_app_press(self, btn, event, cls, addrs):
-        if event.button == 1:
-            self.drag_src = cls
-            self.drag_start_x = event.x_root
-        elif event.button == 2 and addrs:
-            subprocess.Popen(["hyprctl", "dispatch", f"hl.dsp.window.close({{ window = 'address:{addrs[-1]}' }})"], stdout=subprocess.DEVNULL)
+    def ensure_anim(self):
+        if self.anim_timer is None:
+            self.anim_timer = GLib.timeout_add(16, self.tick_anim)
 
-    def on_app_release(self, btn, event, cls):
-        if event.button == 1 and self.drag_src:
-            dx = event.x_root - self.drag_start_x
-            if abs(dx) > 12 and self.drag_src in self.custom_order:
-                idx = self.custom_order.index(self.drag_src)
-                step = 1 if dx > 0 else -1
-                new_idx = max(0, min(len(self.custom_order) - 1, idx + step))
-                if new_idx != idx:
-                    self.custom_order.pop(idx)
-                    self.custom_order.insert(new_idx, self.drag_src)
-                    self.last_state = None
-                    self.refresh()
-            self.drag_src = None
+    def tick_anim(self):
+        moving = False
+        for i, cls in enumerate(self.custom_order):
+            if cls == self.dragging_cls:
+                continue
+            target = float(PAD_X + i * ITEM_W)
+            cur = self.anim_x.get(cls, target)
+            diff = target - cur
+            if abs(diff) > 0.35:
+                self.anim_x[cls] = cur + diff * 0.28
+                moving = True
+            else:
+                self.anim_x[cls] = target
+
+        for d in self.docks:
+            if d.get_visible():
+                d.area.queue_draw()
+
+        if not moving and self.dragging_cls is None:
+            self.anim_timer = None
+            return False
+        return True
+
+    def start_drag(self, cls, local_x, root_x):
+        self.dragging_cls = cls
+        cur_x = self.anim_x.get(cls, PAD_X + self.custom_order.index(cls) * ITEM_W)
+        self.drag_offset_x = local_x - cur_x
+        self.drag_start_root_x = root_x
+        self.drag_moved = False
+        self.ensure_anim()
+
+    def update_drag(self, local_x, root_x):
+        if self.dragging_cls is None:
+            return
+        if abs(root_x - self.drag_start_root_x) > 5:
+            self.drag_moved = True
+        n = len(self.custom_order)
+        min_x = float(PAD_X)
+        max_x = float(PAD_X + max(0, n - 1) * ITEM_W)
+        new_x = max(min_x, min(max_x, local_x - self.drag_offset_x))
+        self.anim_x[self.dragging_cls] = new_x
+        center_x = new_x + ITEM_W / 2.0
+        target_idx = int((center_x - PAD_X) // ITEM_W)
+        target_idx = max(0, min(n - 1, target_idx))
+        cur_idx = self.custom_order.index(self.dragging_cls)
+        if target_idx != cur_idx:
+            self.custom_order.pop(cur_idx)
+            self.custom_order.insert(target_idx, self.dragging_cls)
+            self.ensure_anim()
+
+    def end_drag(self, root_x):
+        cls = self.dragging_cls
+        moved = self.drag_moved
+        self.dragging_cls = None
+        self.ensure_anim()
+        if not moved and cls:
+            items = self.groups.get(cls, [])
+            addrs = [x[0] for x in items]
+            if addrs:
+                idx = self.cycle_idx.get(cls, 0) % len(addrs)
+                self.cycle_idx[cls] = idx + 1
+                subprocess.Popen(["hyprctl", "dispatch", f"hl.dsp.focus({{ window = 'address:{addrs[idx]}' }})"], stdout=subprocess.DEVNULL)
 
     def setup_socket_watch(self):
         runtime = os.environ.get("XDG_RUNTIME_DIR", "")
@@ -190,18 +332,18 @@ class DockManager:
         return True
 
     def get_pixbuf(self, cls):
+        if cls in self.pixbuf_cache:
+            return self.pixbuf_cache[cls]
         name = ICON_MAP.get(cls, cls.lower())
         for candidate in (name, cls, "application-x-executable"):
             try:
-                return self.theme.load_icon(candidate, 18, 0)
+                pb = self.theme.load_icon(candidate, ICON_SIZE, 0)
+                self.pixbuf_cache[cls] = pb
+                return pb
             except Exception:
                 pass
+        self.pixbuf_cache[cls] = None
         return None
-
-    def on_app_click(self, btn, cls, addrs):
-        idx = self.cycle_idx.get(cls, 0) % len(addrs)
-        self.cycle_idx[cls] = idx + 1
-        subprocess.Popen(["hyprctl", "dispatch", f"hl.dsp.focus({{ window = 'address:{addrs[idx]}' }})"], stdout=subprocess.DEVNULL)
 
     def refresh(self):
         try:
@@ -213,32 +355,33 @@ class DockManager:
 
         sorted_mons = sorted(monitors, key=lambda m: m.get("x", 0))
         pos_names = ["Left", "Center", "Right"] if len(sorted_mons) == 3 else [m.get("name", f"Mon {i}") for i, m in enumerate(sorted_mons)]
-        mon_labels = {m.get("id"): pos_names[i] for i, m in enumerate(sorted_mons)}
+        self.mon_labels = {m.get("id"): pos_names[i] for i, m in enumerate(sorted_mons)}
         active_ws = {m.get("activeWorkspace", {}).get("id") for m in monitors}
-        fullscreen_mons = {
+        self.fullscreen_mons = {
             w.get("monitor") for w in workspaces
             if w.get("id") in active_ws and w.get("hasfullscreen")
         }
-        groups = {}
+        new_groups = {}
         for c in clients:
             cls = c.get("class") or c.get("initialClass") or ""
             if not cls:
                 continue
-            groups.setdefault(cls, []).append((c.get("address", ""), c.get("monitor", 0), c.get("workspace", {}).get("id", 0)))
-        for cls in groups:
+            new_groups.setdefault(cls, []).append((c.get("address", ""), c.get("monitor", 0), c.get("workspace", {}).get("id", 0)))
+        for cls in new_groups:
             if cls not in self.custom_order:
                 self.custom_order.append(cls)
-        self.custom_order = [c for c in self.custom_order if c in groups]
-        ordered_groups = [(cls, groups[cls]) for cls in self.custom_order]
-        state = (
-            tuple((k, tuple(v)) for k, v in ordered_groups),
-            tuple(sorted(fullscreen_mons))
-        )
-        if state == self.last_state:
-            return True
-        self.last_state = state
+                self.anim_x[cls] = float(PAD_X + (len(self.custom_order) - 1) * ITEM_W)
+        self.custom_order = [c for c in self.custom_order if c in new_groups]
+        for k in list(self.anim_x.keys()):
+            if k not in new_groups:
+                del self.anim_x[k]
+        self.groups = new_groups
+        self.ensure_anim()
         for dock in self.docks:
-            dock.render(ordered_groups, fullscreen_mons, mon_labels)
+            if not self.custom_order or dock.mon_name in self.fullscreen_mons:
+                dock.hide()
+            else:
+                dock.update_size(len(self.custom_order))
         return True
 
 manager = DockManager()

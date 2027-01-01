@@ -318,3 +318,7 @@ for n = 1, 9 do
 end
 hl.bind("SUPER + E", hl.dsp.exec_cmd("nemo"))
 hl.bind("SUPER + T", hl.dsp.window.float({ action = "toggle" }))
+
+hl.window_rule({ match = { title = "^Btop$" }, float = true, center = true, size = "1100 720" })
+hl.window_rule({ match = { class = "^org[.]pulseaudio[.]pavucontrol$" }, float = true, center = true, size = "820 560" })
+hl.window_rule({ match = { class = "^nm-connection-editor$" }, float = true, center = true, size = "720 520" })

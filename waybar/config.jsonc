@@ -31,90 +31,46 @@
   "hyprland/language": {
     "format": "{}",
     "format-en": "EN",
-    "format-ru": "RU"
+    "format-ru": "RU",
+    "tooltip-format": "LMB: Switch Layout",
+    "on-click": "hyprctl switchxkblayout all next"
   },
   "pulseaudio": {
     "format": "VOL {volume}%",
     "format-muted": "MUTE",
-    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+    "tooltip-format": "{desc}\nLMB: Mixer (Devices & Mic) | RMB: Mute | Scroll: Volume",
+    "on-click": "$HOME/.local/bin/waybar-popup pavucontrol",
+    "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+    "on-scroll-up": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+",
+    "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
   },
   "network": {
     "format-ethernet": "NET",
-    "format-disconnected": "OFF"
+    "format-wifi": "WIFI",
+    "format-disconnected": "OFF",
+    "tooltip-format": "{ifname}: {ipaddr}\nLMB: Network Settings",
+    "on-click": "$HOME/.local/bin/waybar-popup nm-connection-editor"
   },
   "clock": {
     "interval": 1,
     "format": "{:%H:%M:%S}",
-    "tooltip-format": "<tt><small>{calendar}</small></tt>",
-    "calendar": {
-      "mode": "month",
-      "format": {
-        "months": "<span color='#e4e4e7'><b>{}</b></span>",
-        "days": "<span color='#a1a1aa'>{}</span>",
-        "weekdays": "<span color='#71717a'><b>{}</b></span>",
-        "today": "<span color='#ffffff' background='#3f3f46'><b> {} </b></span>"
-      }
-    }
+    "tooltip": false,
+    "on-click": "$HOME/.local/bin/waybar-cal"
   },
   "mpris": {
     "player": "mpv",
-    "format": "{status_icon} {title} [{position}/{length}]",
-    "format-paused": "{status_icon} <i>{title}</i> [{position}/{length}]",
+    "format": "{status_icon} {title}",
+    "format-paused": "{status_icon} {title}",
     "status-icons": {
       "playing": "",
       "paused": ""
     },
     "max-length": 28,
-    "tooltip-format": "{title}\nLMB: Play/Pause | RMB: Stop | Scroll: Prev/Next",
+    "tooltip": false,
     "on-click": "playerctl -p mpv play-pause",
-    "on-click-right": "pkill -f 'mpv --no-video'",
+    "on-click-right": "pkill -x mpv; rm -f /tmp/mpv-music.sock; pkill -RTMIN+8 waybar",
     "on-scroll-up": "playerctl -p mpv next",
-    "on-scroll-down": "playerctl -p mpv previous",
-    "interval": 1
-  },
-  "group/music-pill": {
-    "orientation": "horizontal",
-    "modules": [
-      "custom/music-prev",
-      "mpris",
-      "custom/music-next",
-      "custom/music-loop",
-      "custom/music-shuffle"
-    ]
-  },
-  "custom/music-prev": {
-    "format": "",
-    "exec": "echo 1",
-    "exec-if": "[ -S /tmp/mpv-music.sock ]",
-    "interval": 1,
-    "tooltip-format": "Prev (RMB: -10s)",
-    "on-click": "playerctl -p mpv previous",
-    "on-click-right": "$HOME/.local/bin/music-ctl seek-back"
-  },
-  "custom/music-next": {
-    "format": "",
-    "exec": "echo 1",
-    "exec-if": "[ -S /tmp/mpv-music.sock ]",
-    "interval": 1,
-    "tooltip-format": "Next (RMB: +10s)",
-    "on-click": "playerctl -p mpv next",
-    "on-click-right": "$HOME/.local/bin/music-ctl seek-fwd"
-  },
-  "custom/music-loop": {
-    "format": "",
-    "exec": "echo 1",
-    "exec-if": "[ -S /tmp/mpv-music.sock ]",
-    "interval": 1,
-    "tooltip-format": "Loop Mode (Playlist / Track / Off)",
-    "on-click": "$HOME/.local/bin/music-ctl loop"
-  },
-  "custom/music-shuffle": {
-    "format": "",
-    "exec": "echo 1",
-    "exec-if": "[ -S /tmp/mpv-music.sock ]",
-    "interval": 1,
-    "tooltip-format": "Toggle Shuffle",
-    "on-click": "$HOME/.local/bin/music-ctl shuffle"
+    "on-scroll-down": "playerctl -p mpv previous"
   },
   "hyprland/workspaces": {
     "format": "{icon}",
@@ -152,6 +108,53 @@
     },
     "on-click": "activate",
     "all-outputs": false,
-    "active-only": true
+    "active-only": true,
+    "on-scroll-up": "$HOME/.local/bin/ws-sync-step next",
+    "on-scroll-down": "$HOME/.local/bin/ws-sync-step prev",
+    "tooltip": false
+  },
+  "group/music-pill": {
+    "orientation": "horizontal",
+    "modules": [
+      "custom/music-prev",
+      "mpris",
+      "custom/music-next",
+      "custom/music-loop",
+      "custom/music-shuffle"
+    ]
+  },
+  "custom/music-prev": {
+    "format": "",
+    "exec": "echo 1",
+    "exec-if": "pgrep -x mpv >/dev/null",
+    "tooltip": false,
+    "on-click": "playerctl -p mpv previous",
+    "on-click-right": "$HOME/.local/bin/music-ctl seek-back",
+    "signal": 8
+  },
+  "custom/music-next": {
+    "format": "",
+    "exec": "echo 1",
+    "exec-if": "pgrep -x mpv >/dev/null",
+    "tooltip": false,
+    "on-click": "playerctl -p mpv next",
+    "on-click-right": "$HOME/.local/bin/music-ctl seek-fwd",
+    "signal": 8
+  },
+  "custom/music-loop": {
+    "format": "",
+    "exec": "echo 1",
+    "exec-if": "pgrep -x mpv >/dev/null",
+    "tooltip": false,
+    "on-click": "$HOME/.local/bin/music-ctl loop",
+    "signal": 8
+  },
+  "custom/music-shuffle": {
+    "format": "",
+    "exec": "echo 1",
+    "exec-if": "pgrep -x mpv >/dev/null",
+    "tooltip": false,
+    "on-click": "$HOME/.local/bin/music-ctl shuffle",
+    "signal": 8
   }
 }

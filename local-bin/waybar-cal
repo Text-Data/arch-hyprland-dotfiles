@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+import os, sys, signal, subprocess, json, datetime, gi
+gi.require_version('Gtk', '3.0')
+gi.require_version('GtkLayerShell', '0.1')
+from gi.repository import Gtk, Gdk, GtkLayerShell
+
+PID_FILE = "/tmp/waybar-cal.pid"
+
+if os.path.exists(PID_FILE):
+    try:
+        with open(PID_FILE) as f:
+            old_pid = int(f.read().strip())
+        os.kill(old_pid, signal.SIGTERM)
+        os.remove(PID_FILE)
+        sys.exit(0)
+    except Exception:
+        try:
+            os.remove(PID_FILE)
+        except Exception:
+            pass
+
+with open(PID_FILE, "w") as f:
+    f.write(str(os.getpid()))
+
+def cleanup(*_):
+    try:
+        if os.path.exists(PID_FILE):
+            os.remove(PID_FILE)
+    except Exception:
+        pass
+    Gtk.main_quit()
+
+signal.signal(signal.SIGTERM, cleanup)
+signal.signal(signal.SIGINT, cleanup)
+
+class CalendarPopup(Gtk.Window):
+    def __init__(self):
+        super().__init__()
+        GtkLayerShell.init_for_window(self)
+        GtkLayerShell.set_layer(self, GtkLayerShell.Layer.OVERLAY)
+        GtkLayerShell.set_keyboard_mode(self, GtkLayerShell.KeyboardMode.NONE)
+        GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.TOP, True)
+        GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.BOTTOM, True)
+        GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.LEFT, True)
+        GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.RIGHT, True)
+        GtkLayerShell.set_exclusive_zone(self, -1)
+        GtkLayerShell.set_namespace(self, "waybar-cal")
+
+        display = Gdk.Display.get_default()
+        try:
+            monitors = json.loads(subprocess.check_output(["hyprctl", "monitors", "-j"]).decode())
+            focused = next((m for m in monitors if m.get("focused")), None)
+            if focused:
+                fx = focused.get("x", 0)
+                for i in range(display.get_n_monitors()):
+                    gmon = display.get_monitor(i)
+                    if gmon.get_geometry().x == fx:
+                        GtkLayerShell.set_monitor(self, gmon)
+                        break
+        except Exception:
+            pass
+
+        self.set_app_paintable(True)
+        visual = self.get_screen().get_rgba_visual()
+        if visual:
+            self.set_visual(visual)
+
+        css = Gtk.CssProvider()
+        css.load_from_data(b"""
+        window { background: rgba(0, 0, 0, 0.01); }
+        .cal-box {
+            background: rgba(15, 15, 20, 0.96);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 12px;
+            padding: 14px 18px;
+        }
+        .year-title {
+            color: #ffffff;
+            font-family: "JetBrainsMono Nerd Font";
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+        .month-title {
+            color: #e4e4e7;
+            font-family: "JetBrainsMono Nerd Font";
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 2px;
+        }
+        calendar {
+            background: transparent;
+            color: #d4d4d8;
+            border: none;
+            font-family: "JetBrainsMono Nerd Font";
+            font-size: 10px;
+            padding: 1px 2px;
+        }
+        calendar:selected {
+            background: #3f3f46;
+            color: #ffffff;
+            border-radius: 5px;
+        }
+        calendar:indeterminate {
+            color: #52525b;
+        }
+        .side-cal:selected {
+            background: transparent;
+            color: #d4d4d8;
+        }
+        """)
+        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+        bg_event = Gtk.EventBox()
+        bg_event.set_visible_window(False)
+        bg_event.connect("button-press-event", lambda *_: cleanup())
+        self.add(bg_event)
+
+        root_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        bg_event.add(root_box)
+
+        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        outer.get_style_context().add_class("cal-box")
+
+        today = datetime.date.today()
+        y, cur_m = today.year, today.month
+
+        yr_lbl = Gtk.Label(label=str(y))
+        yr_lbl.get_style_context().add_class("year-title")
+        outer.pack_start(yr_lbl, False, False, 0)
+
+        grid = Gtk.Grid()
+        grid.set_row_spacing(12)
+        grid.set_column_spacing(16)
+        outer.pack_start(grid, False, False, 0)
+
+        for m in range(1, 13):
+            col_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            title = Gtk.Label(label=datetime.date(y, m, 1).strftime("%B"))
+            title.get_style_context().add_class("month-title")
+            col_box.pack_start(title, False, False, 0)
+
+            cal = Gtk.Calendar()
+            cal.set_display_options(Gtk.CalendarDisplayOptions.SHOW_DAY_NAMES | Gtk.CalendarDisplayOptions.NO_MONTH_CHANGE)
+            cal.select_month(m - 1, y)
+            if m == cur_m:
+                cal.select_day(today.day)
+            else:
+                cal.select_day(0)
+                cal.get_style_context().add_class("side-cal")
+            col_box.pack_start(cal, False, False, 0)
+
+            grid.attach(col_box, (m - 1) % 4, (m - 1) // 4, 1, 1)
+
+        card_wrap = Gtk.EventBox()
+        card_wrap.set_halign(Gtk.Align.CENTER)
+        card_wrap.set_valign(Gtk.Align.START)
+        card_wrap.set_margin_top(44)
+        card_wrap.add(outer)
+        card_wrap.connect("button-press-event", lambda *_: True)
+        root_box.pack_start(card_wrap, False, False, 0)
+
+        self.show_all()
+
+win = CalendarPopup()
+Gtk.main()

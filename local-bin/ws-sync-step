@@ -1,0 +1,12 @@
+#!/bin/bash
+DIR="$1"
+CUR_WS=$(hyprctl activeworkspace -j | jq -r '.id // 1')
+LAYER=$(( (CUR_WS - 1) % 10 + 1 ))
+
+if [ "$DIR" = "next" ]; then
+    NEXT=$(( LAYER % 10 + 1 ))
+else
+    NEXT=$(( (LAYER + 8) % 10 + 1 ))
+fi
+
+"$HOME/.local/bin/ws-sync" "$NEXT"
