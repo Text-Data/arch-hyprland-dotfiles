@@ -308,8 +308,8 @@ hl.bind("SUPER + SHIFT + M", hl.dsp.exec_cmd("music-play"))
 hl.bind("SUPER + up",          hl.dsp.exec_cmd("music-play"))
 hl.bind("SUPER + down",        hl.dsp.exec_cmd("music-ctl loop"))
 hl.bind("SUPER + SHIFT + down", hl.dsp.exec_cmd("music-ctl shuffle"))
-hl.bind("SUPER + left",        hl.dsp.exec_cmd("playerctl -p mpv previous"))
-hl.bind("SUPER + right",       hl.dsp.exec_cmd("playerctl -p mpv next"))
+hl.bind("SUPER + left",        hl.dsp.exec_cmd("music-ctl prev"))
+hl.bind("SUPER + right",       hl.dsp.exec_cmd("music-ctl next"))
 
 hl.config({ cursor = { no_warps = true } })
 

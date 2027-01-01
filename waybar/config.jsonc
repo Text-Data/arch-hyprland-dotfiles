@@ -69,8 +69,8 @@
     "tooltip": true,
     "on-click": "playerctl -p mpv play-pause",
     "on-click-right": "pkill -x mpv; rm -f /tmp/mpv-music.sock; pkill -RTMIN+8 waybar",
-    "on-scroll-up": "playerctl -p mpv next",
-    "on-scroll-down": "playerctl -p mpv previous",
+    "on-scroll-up": "music-ctl next",
+    "on-scroll-down": "music-ctl prev",
     "tooltip-format": "{title}  [{position}/{length}]",
     "interval": 1
   },
@@ -130,7 +130,7 @@
     "exec": "echo 1",
     "exec-if": "pgrep -x mpv >/dev/null",
     "tooltip": false,
-    "on-click": "playerctl -p mpv previous",
+    "on-click": "music-ctl prev",
     "on-click-right": "music-ctl seek-back",
     "signal": 8,
     "interval": 1
@@ -140,7 +140,7 @@
     "exec": "echo 1",
     "exec-if": "pgrep -x mpv >/dev/null",
     "tooltip": false,
-    "on-click": "playerctl -p mpv next",
+    "on-click": "music-ctl next",
     "on-click-right": "music-ctl seek-fwd",
     "signal": 8,
     "interval": 1
